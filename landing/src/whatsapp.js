@@ -1,5 +1,5 @@
 // ⚠️ Put your WhatsApp number here: country code + number, no "+" or spaces.
-export const WHATSAPP_NUMBER = '91XXXXXXXXXX'
+export const WHATSAPP_NUMBER = '918848133032'
 
 // Builds a WhatsApp link with a pre-filled message naming the package.
 export function whatsappLink(packageName) {
