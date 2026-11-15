@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+/* Wedding colours and fonts. Use them as classes,
+   e.g. bg-cream, text-rose, border-gold, font-serif */
+@theme {
+  --color-cream: #fbf6ee;
+  --color-cream-dark: #f3e9da;
+  --color-ink: #3b2a2a;
+  --color-muted: #7a6560;
+  --color-rose: #b5546a;
+  --color-rose-dark: #96404f;
+  --color-gold: #b8913f;
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
