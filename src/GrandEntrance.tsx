@@ -290,9 +290,10 @@ const formatTime = (time: string) => {
 
 // The pastel invitation card shown as the cover for curtain designs.
 export const InvitationCard = ({
-  template, groomName, brideName, occasion, date, time, location,
+  template, groomName, brideName, occasion, date, time, location, people,
 }: {
   template: InviteTemplate; groomName: string; brideName: string; occasion: string; date: string; time: string; location: string;
+  people?: { couple: boolean; p1: string; p2?: string; cardTop: string };
 }) => {
   const colors = sceneColors(template);
   const [venue, ...rest] = (location || '').split(',');
@@ -305,7 +306,7 @@ export const InvitationCard = ({
 
         <div className="relative z-10 min-h-[100svh] flex flex-col items-center justify-center text-center px-14 pt-24 pb-16" style={{ color: template.accentDark }}>
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }} className="text-[10px] tracking-[0.35em] uppercase opacity-80">
-            Together with their families
+            {people?.cardTop ?? 'Together with their families'}
           </motion.p>
           <motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -314,9 +315,11 @@ export const InvitationCard = ({
             className="mt-5 uppercase leading-[1.05] tracking-[0.06em]"
             style={{ fontFamily: template.font }}
           >
-            <p className="text-[2.6rem] sm:text-5xl break-words">{groomName || 'Groom'}</p>
-            <p className="text-3xl my-1 normal-case" style={{ color: template.accent }}>&amp;</p>
-            <p className="text-[2.6rem] sm:text-5xl break-words">{brideName || 'Bride'}</p>
+            <p className="text-[2.6rem] sm:text-5xl break-words">{groomName || people?.p1 || 'Groom'}</p>
+            {(people?.couple ?? true) && (<>
+              <p className="text-3xl my-1 normal-case" style={{ color: template.accent }}>&amp;</p>
+              <p className="text-[2.6rem] sm:text-5xl break-words">{brideName || people?.p2 || 'Bride'}</p>
+            </>)}
           </motion.div>
 
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9 }} className="flex flex-col items-center">

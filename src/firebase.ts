@@ -18,6 +18,13 @@ export const currentUid = async (): Promise<string | null> => {
 export const ensureUser = async (): Promise<string> => {
   const uid = await currentUid();
   if (uid) return uid;
-  const cred = await signInAnonymously(auth);
-  return cred.user.uid;
+  try {
+    const cred = await signInAnonymously(auth);
+    return cred.user.uid;
+  } catch (e) {
+    // Anonymous sign-in not enabled in the Firebase console yet: keep the old
+    // behaviour so sharing still works under the old (open) rules.
+    console.warn('Anonymous sign-in unavailable, saving without an owner', e);
+    return 'anonymous';
+  }
 };

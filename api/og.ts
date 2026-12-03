@@ -2,6 +2,7 @@
 // Square so WhatsApp's small square thumbnail shows the whole card instead of a cropped middle.
 import { ImageResponse } from '@vercel/og';
 import { getInvite, isValidId, formatWhen, DEFAULT_GROOM, DEFAULT_BRIDE, type Invite } from './_invite';
+import { peopleFor } from '../src/people';
 
 export const config = { runtime: 'edge' };
 
@@ -22,6 +23,7 @@ const h = (type: string, style: Record<string, unknown>, children?: unknown, ext
 // up front so a dead link falls back to a plain box instead of failing the image.
 async function loadPhoto(src: string, fallback: string): Promise<string | null> {
   const url = src || fallback;
+  if (!url) return null;
   if (url.startsWith('data:image/')) return url;
   try {
     const res = await fetch(url);
@@ -53,6 +55,7 @@ const person = (src: string | null, name: string, role: string) =>
   ]);
 
 function card(i: Invite, groom: string | null, bride: string | null) {
+  const p = peopleFor(i.eventType);
   const when = formatWhen(i);
   const venue = i.location ? truncate(i.location.split(',').slice(0, 2).join(',').trim(), 44) : '';
   return h('div', {
@@ -65,9 +68,9 @@ function card(i: Invite, groom: string | null, bride: string | null) {
     h('div', { fontSize: px(38), letterSpacing: px(8), color: ROSE, textTransform: 'uppercase', marginBottom: px(18) },
       i.occasion && i.occasion.toLowerCase() !== 'wedding' ? truncate(i.occasion, 18) : 'Save the Date'),
     h('div', { display: 'flex', alignItems: 'flex-start', gap: px(20) }, [
-      person(groom, i.groomName || 'Groom', 'Groom'),
-      person(bride, i.brideName || 'Bride', 'Bride'),
-    ]),
+      person(groom, i.groomName || p.p1, p.p1),
+      p.couple ? person(bride, i.brideName || p.p2!, p.p2!) : null,
+    ].filter(Boolean)),
     when ? h('div', { fontSize: px(22), fontWeight: 700, color: INK, marginTop: px(16) }, when) : null,
     venue ? h('div', { fontSize: px(18), color: '#5b5b5b', marginTop: px(4) }, venue) : null,
   ].filter(Boolean)));
@@ -77,11 +80,13 @@ export default async function handler(req: Request) {
   const id = new URL(req.url).searchParams.get('id');
   const invite = isValidId(id) ? await getInvite(id) : null;
   const data: Invite = invite || {
-    occasion: 'Wedding', groomName: '', brideName: '', date: '', time: '', location: '', groomPhoto: '', bridePhoto: '',
+    occasion: 'Wedding', eventType: '', groomName: '', brideName: '', date: '', time: '', location: '', groomPhoto: '', bridePhoto: '',
   };
+  // Stock groom/bride photos only make sense for wedding-style events.
+  const wedding = peopleFor(data.eventType) === peopleFor('wedding');
   const [groom, bride] = await Promise.all([
-    loadPhoto(data.groomPhoto, DEFAULT_GROOM),
-    loadPhoto(data.bridePhoto, DEFAULT_BRIDE),
+    loadPhoto(data.groomPhoto, wedding ? DEFAULT_GROOM : ''),
+    loadPhoto(data.bridePhoto, wedding ? DEFAULT_BRIDE : ''),
   ]);
   return new ImageResponse(card(data, groom, bride) as any, {
     width: SIZE,

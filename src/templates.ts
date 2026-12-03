@@ -40,10 +40,10 @@ export const EVENT_TYPES: EventType[] = [
   { id: 'betrothal', label: 'Betrothal', tagline: 'The promise of forever', image: img('1465495976277-4387d4b0b4c6', 600), color: '#9b59b6', icon: '💞' },
   { id: 'haldi', label: 'Haldi', tagline: 'Colours of joy', image: img('1457089328109-e5d9bd499191', 600), color: '#d4a017', icon: '🌼' },
   { id: 'reception', label: 'Reception', tagline: 'Dinner, music and dancing', image: img('1519225421980-715cb0215aed', 600), color: '#4a8fd4', icon: '🥂' },
-  { id: 'birthday', label: 'Birthday', tagline: 'Another year of happy memories', image: img('1530103862676-de8c9debad1d', 600), color: '#a24fc4', icon: '🎂', comingSoon: true },
-  { id: 'babyshower', label: 'Baby Shower', tagline: 'Awaiting a little miracle', image: img('1555252333-9f8e92e65df9', 600), color: '#e0718f', icon: '🍼', comingSoon: true },
-  { id: 'housewarming', label: 'Housewarming', tagline: 'Beginning life in a new home', image: img('1560448204-e02f11c3d0e2', 600), color: '#5f8b62', icon: '🏡', comingSoon: true },
-  { id: 'other', label: 'Other Events', tagline: 'Moments worth sharing', image: img('1464366400600-7168b8af9bc3', 600), color: '#16917f', icon: '📅', comingSoon: true },
+  { id: 'birthday', label: 'Birthday', tagline: 'Another year of happy memories', image: img('1530103862676-de8c9debad1d', 600), color: '#a24fc4', icon: '🎂' },
+  { id: 'babyshower', label: 'Baby Shower', tagline: 'Awaiting a little miracle', image: img('1555252333-9f8e92e65df9', 600), color: '#e0718f', icon: '🍼' },
+  { id: 'housewarming', label: 'Housewarming', tagline: 'Beginning life in a new home', image: img('1560448204-e02f11c3d0e2', 600), color: '#5f8b62', icon: '🏡' },
+  { id: 'other', label: 'Other Events', tagline: 'Moments worth sharing', image: img('1464366400600-7168b8af9bc3', 600), color: '#16917f', icon: '📅' },
 ];
 
 export const TIERS: { id: Tier; label: string; price: number }[] = [
@@ -118,7 +118,11 @@ export const templateStyle = (t: InviteTemplate): CSSProperties => ({
   ['--font-serif' as any]: t.font,
 });
 
-export const tierPrice = (tier: Tier) => TIERS.find(t => t.id === tier)?.price ?? 0;
+// Payments are switched off for now: every design is free to build and share.
+// Set to true to bring back prices and the payment window.
+export const PAYMENTS_ENABLED = false;
+
+export const tierPrice = (tier: Tier) => PAYMENTS_ENABLED ? TIERS.find(t => t.id === tier)?.price ?? 0 : 0;
 
 // Which invitation sections each tier includes. Higher tiers include everything below them.
 export type Section = 'countdown' | 'couple' | 'venue' | 'rsvp' | 'gallery' | 'schedule' | 'menu' | 'music' | 'memories';
@@ -138,10 +142,15 @@ const STEP_SECTION: Record<string, Section | undefined> = {
   schedule: 'schedule', menu: 'menu', galleryPhotos: 'gallery', memoriesPhotos: 'memories', music: 'music',
 };
 export const STEP_ORDER = ['groomName', 'brideName', 'groomParents', 'brideParents', 'date', 'time', 'location', 'schedule', 'menu', 'bannerImage', 'groomPhoto', 'bridePhoto', 'galleryPhotos', 'memoriesPhotos', 'music', 'done'];
-export const nextStepFor = (tier: Tier, after: string) => {
+// `people` drops the second-person / parents steps for one-person events (birthday, housewarming...).
+export const nextStepFor = (tier: Tier, after: string, people?: { couple: boolean; parents: boolean }) => {
   const has = tierSections(tier);
+  const skip = new Set<string>([
+    ...(people && !people.couple ? ['brideName', 'brideParents', 'bridePhoto'] : []),
+    ...(people && !people.parents ? ['groomParents', 'brideParents'] : []),
+  ]);
   const rest = STEP_ORDER.slice(STEP_ORDER.indexOf(after) + 1);
-  return rest.find(st => !STEP_SECTION[st] || has.includes(STEP_SECTION[st]!)) || 'done';
+  return rest.find(st => !skip.has(st) && (!STEP_SECTION[st] || has.includes(STEP_SECTION[st]!))) || 'done';
 };
 
 // Feature list shown in each tier's details card (✓ when the tier includes it).

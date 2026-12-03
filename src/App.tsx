@@ -4,6 +4,8 @@ import { Send, Image as ImageIcon, Upload, Eye, X, Check, MapPin, Calendar, Shar
 import { db, ensureUser, currentUid } from './firebase';
 import { doc, setDoc, getDoc, collection, addDoc, onSnapshot, updateDoc } from 'firebase/firestore';
 import { getTemplate, templateStyle, DEFAULT_TEMPLATE_ID, TIERS, tierPrice, tierSections, nextStepFor, type Section, type EventType, type InviteTemplate } from './templates';
+import { peopleFor, displayNames } from './people';
+import { EVENT_TYPES } from './templates';
 import { EventHome, PaymentModal, TemplatePicker } from './TemplateGallery';
 import { GrandEntrance, InvitationCard } from './GrandEntrance';
 
@@ -180,8 +182,6 @@ const pickInviteId = async (data: { groomName: string; brideName: string; occasi
   return doc(collection(db, 'invitations')).id;
 };
 
-const getCoupleDisplayName = (groomName: string, brideName: string) =>
-  `${groomName || 'Groom'} & ${brideName || 'Bride'}`;
 
 const AutoSlider = ({ photos }: { photos: string[] }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -394,13 +394,13 @@ const parseMenu = (menu: string) =>
       return { course, dishes };
     });
 
-const BonAppetitMenu = ({ menu }: { menu: string }) => {
+const BonAppetitMenu = ({ menu, title = 'The Wedding Feast' }: { menu: string; title?: string }) => {
   const courses = parseMenu(menu);
   return (
     <div className="relative bg-[#fffaf7] rounded-3xl border border-[#ead7cf] px-6 py-10 md:px-12 text-center overflow-hidden">
       <div className="absolute inset-3 rounded-2xl border border-dashed border-[#e3c3b8] pointer-events-none" />
       <UtensilsCrossed className="mx-auto text-[var(--accent)] mb-3" size={28} />
-      <p className="text-xs uppercase tracking-[0.35em] text-[#b98b7e] mb-2">The Wedding Feast</p>
+      <p className="text-xs uppercase tracking-[0.35em] text-[#b98b7e] mb-2">{title}</p>
       <h3 className="text-4xl md:text-5xl font-serif italic text-gray-800 mb-2">Bon Appétit</h3>
       <div className="flex items-center justify-center gap-3 mb-8 text-[var(--accent)]">
         <span className="h-px w-12 bg-[#e3c3b8]" />
@@ -509,6 +509,7 @@ const MusicPlayer = ({ url, name, isViewMode, isPublished, hasRsvps }: { url: st
 
 const BLANK_EVENT = {
   occasion: '',
+  eventType: '',
   brideName: '',
   groomName: '',
   brideParents: '',
@@ -704,32 +705,36 @@ export default function App() {
   }, [inviteId, isViewMode, isCreator]);
 
   // TEMP test helper: fills sample details and opens the preview. Remove before launch.
-  const fillTestData = (templateId?: string, occasion?: string) => {
+  const fillTestData = (templateId?: string, occasion?: string, eventType?: string) => {
     const u = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=800&q=80`;
+    const p = peopleFor(eventType);
+    const couplePhotos = p === peopleFor('wedding');
+    const eventImage = EVENT_TYPES.find(e => e.id === eventType)?.image || '';
     setEventData(prev => ({
       ...prev,
       occasion: occasion || prev.occasion || 'Wedding',
+      eventType: eventType || prev.eventType,
       templateId: templateId || prev.templateId,
-      groomName: 'Rahul',
-      brideName: 'Anjali',
-      groomParents: 'Mr. & Mrs. Kumar',
-      brideParents: 'Mr. & Mrs. Nair',
+      groomName: p.p1Ex,
+      brideName: p.p2Ex || '',
+      groomParents: p.parents ? 'Mr. & Mrs. Kumar' : '',
+      brideParents: p.parents ? 'Mr. & Mrs. Nair' : '',
       date: '2026-12-12',
       time: '10:30',
       location: 'Kochi, Kerala',
-      schedule: '10:30 AM - Ceremony, 12:30 PM - Lunch, 6:00 PM - Reception',
+      schedule: couplePhotos ? '10:30 AM - Ceremony, 12:30 PM - Lunch, 6:00 PM - Reception' : p.scheduleEx,
       menu: 'Kerala Sadya, Biryani, Payasam',
-      bridePhoto: u('1583939003579-730e3918a45a'),
-      groomPhoto: u('1507003211169-0a1dd7228f2d'),
-      galleryPhotos: [u('1519741497674-611481863552'), u('1511285560929-80b456fea0bc'), u('1465495976277-4387d4b0b4c6')],
-      memoriesPhotos: [u('1522673607200-164d1b6ce486')],
+      bridePhoto: couplePhotos ? u('1583939003579-730e3918a45a') : '',
+      groomPhoto: couplePhotos ? u('1507003211169-0a1dd7228f2d') : eventImage,
+      galleryPhotos: couplePhotos ? [u('1519741497674-611481863552'), u('1511285560929-80b456fea0bc'), u('1465495976277-4387d4b0b4c6')] : [eventImage],
+      memoriesPhotos: couplePhotos ? [u('1522673607200-164d1b6ce486')] : [eventImage],
     }));
     setShowPreview(true);
   };
 
   const openDemo = (event: EventType, template: InviteTemplate) => {
     setDemo({ event, template });
-    fillTestData(template.id, event.label);
+    fillTestData(template.id, event.label, event.id);
   };
   const closeDemo = () => {
     setShowPreview(false);
@@ -744,7 +749,8 @@ export default function App() {
   };
 
   const startChat = (event: EventType, template: InviteTemplate) => {
-    setEventData(prev => ({ ...prev, occasion: event.label, templateId: template.id }));
+    const p = peopleFor(event.id);
+    setEventData(prev => ({ ...prev, occasion: p.askEventName ? '' : event.label, eventType: event.id, templateId: template.id }));
     setScreen('chat');
     const initial: Message[] = [
       {
@@ -771,15 +777,15 @@ export default function App() {
         id: 'ask-groom',
         sender: 'bot',
         type: 'text',
-        content: <span>Let's begin! What is the <span className="font-bold text-[var(--accent)]">Groom's</span> name?</span>,
+        content: <span>{p.askEventName ? "Let's begin! What is the event called? (e.g. Anniversary Dinner)" : p.p1Ask}</span>,
       },
       {
         id: 'input-groom',
         sender: 'bot',
         type: 'input',
         inputType: 'text',
-        inputPlaceholder: 'e.g. Rahul',
-        step: 'groomName',
+        inputPlaceholder: p.askEventName ? 'e.g. Anniversary Dinner' : `e.g. ${p.p1Ex}`,
+        step: p.askEventName ? 'occasion' : 'groomName',
       },
     ];
     initial.forEach((msg, index) => {
@@ -882,11 +888,17 @@ export default function App() {
   };
 
   const proceedToNextStep = (step: string) => {
-    const next = nextStepFor(getTemplate(eventData.templateId).tier, step);
-    if (next === 'brideName') {
+    const ppl = peopleFor(eventData.eventType);
+    const next = nextStepFor(getTemplate(eventData.templateId).tier, step, ppl);
+    if (next === 'groomName') {
       setTimeout(() => {
-        addBotMessage(<span>And what is the <span className="font-bold text-[var(--accent)]">Bride's</span> name?</span>);
-        addBotInput('text', 'e.g. Anjali', 'brideName');
+        addBotMessage(ppl.p1Ask);
+        addBotInput('text', `e.g. ${ppl.p1Ex}`, 'groomName');
+      }, 1000);
+    } else if (next === 'brideName') {
+      setTimeout(() => {
+        addBotMessage(ppl.p2Ask || '');
+        addBotInput('text', `e.g. ${ppl.p2Ex}`, 'brideName');
       }, 1000);
     } else if (next === 'groomParents') {
       setTimeout(() => {
@@ -917,7 +929,7 @@ export default function App() {
       }, 1000);
     } else if (next === 'schedule') {
       setTimeout(() => {
-        addBotMessage("Do you have a specific schedule or timings for different events? (e.g., 10 AM: Baraat, 12 PM: Wedding. Or type 'Skip')");
+        addBotMessage(`Do you have a specific schedule or timings for different events? (e.g., ${ppl.scheduleEx}. Or type 'Skip')`);
         addBotInput('text', 'e.g. 10 AM: Ceremony, 1 PM: Reception', 'schedule');
       }, 1000);
     } else if (next === 'menu') {
@@ -932,17 +944,17 @@ export default function App() {
       }, 1000);
     } else if (next === 'groomPhoto') {
       setTimeout(() => {
-        addBotMessage("Awesome! Now, please upload a handsome picture of the Groom.");
+        addBotMessage(ppl.p1Photo);
         addBotUpload('groomPhoto');
       }, 1500);
     } else if (next === 'bridePhoto') {
       setTimeout(() => {
-        addBotMessage("Lovely! Now, please upload a beautiful picture of the Bride.");
+        addBotMessage(ppl.p2Photo || '');
         addBotUpload('bridePhoto');
       }, 1500);
     } else if (next === 'galleryPhotos') {
       setTimeout(() => {
-        addBotMessage("Great! Finally, upload a few more pictures of the couple (up to 4 photos) for the gallery.");
+        addBotMessage(`Great! Finally, upload a few more pictures ${ppl.galleryWho} (up to 4 photos) for the gallery.`);
         addBotUpload('galleryPhotos', true);
       }, 1500);
     } else if (next === 'memoriesPhotos') {
@@ -997,9 +1009,10 @@ export default function App() {
       // Leave it empty so the chosen design's own cover photo is used.
       setEventData(prev => ({ ...prev, bannerImage: '' }));
     } else if (step === 'groomPhoto') {
-      setEventData(prev => ({ ...prev, groomPhoto: DEFAULT_WEDDING_IMAGES.groom }));
+      // Empty = the invitation falls back to a default picture for this occasion.
+      setEventData(prev => ({ ...prev, groomPhoto: '' }));
     } else if (step === 'bridePhoto') {
-      setEventData(prev => ({ ...prev, bridePhoto: DEFAULT_WEDDING_IMAGES.bride }));
+      setEventData(prev => ({ ...prev, bridePhoto: '' }));
     } else if (step === 'galleryPhotos') {
       setEventData(prev => ({ ...prev, galleryPhotos: DEFAULT_WEDDING_IMAGES.gallery }));
     } else if (step === 'memoriesPhotos') {
@@ -1028,7 +1041,9 @@ export default function App() {
     setInputValue('');
     setShowLocationSuggestions(false);
 
-    if (step === 'brideName') {
+    if (step === 'occasion') {
+      setEventData(prev => ({ ...prev, occasion: inputValue }));
+    } else if (step === 'brideName') {
       setEventData(prev => ({ ...prev, brideName: inputValue }));
     } else if (step === 'groomName') {
       setEventData(prev => ({ ...prev, groomName: inputValue }));
@@ -1176,8 +1191,8 @@ export default function App() {
 
   const getWhatsAppShareUrl = () => {
     const shareUrl = getInviteShareUrl();
-    const coupleNames = eventData.groomName && eventData.brideName
-      ? getCoupleDisplayName(eventData.groomName, eventData.brideName)
+    const coupleNames = eventData.groomName
+      ? displayNames(peopleFor(eventData.eventType), eventData.groomName, eventData.brideName)
       : 'Our celebration';
     const message = `You're invited to ${eventData.occasion || 'our special event'}! 🎉\n\n${coupleNames}\n\nView the invitation and RSVP here:\n${shareUrl}`;
     return `https://wa.me/?text=${encodeURIComponent(message)}`;
@@ -1313,6 +1328,7 @@ export default function App() {
       <div className="min-h-screen bg-[#0d0b0e]">
         <TemplatePicker
           eventLabel={selectedEvent.label}
+          eventType={selectedEvent.id}
           onBack={() => setScreen('home')}
           backLabel="All occasions"
           onSelect={(t) => openDemo(selectedEvent, t)}
@@ -1326,11 +1342,14 @@ export default function App() {
   const sections = tierSections(activeTemplate.tier);
   const has = (sec: Section) => sections.includes(sec);
   const previewBanner = eventData.bannerImage || activeTemplate.image || DEFAULT_WEDDING_IMAGES.banner;
-  const previewGroomPhoto = eventData.groomPhoto || DEFAULT_WEDDING_IMAGES.groom;
-  const previewBridePhoto = eventData.bridePhoto || DEFAULT_WEDDING_IMAGES.bride;
+  const people = peopleFor(eventData.eventType);
+  const eventImage = EVENT_TYPES.find(e => e.id === eventData.eventType)?.image;
+  const weddingStyle = people === peopleFor('wedding');
+  const previewGroomPhoto = eventData.groomPhoto || (weddingStyle ? DEFAULT_WEDDING_IMAGES.groom : eventImage || activeTemplate.image);
+  const previewBridePhoto = eventData.bridePhoto || (weddingStyle ? DEFAULT_WEDDING_IMAGES.bride : eventImage || activeTemplate.image);
   const previewGalleryPhotos = eventData.galleryPhotos.length > 0 ? eventData.galleryPhotos : DEFAULT_WEDDING_IMAGES.gallery;
   const previewMemoriesPhotos = eventData.memoriesPhotos.length > 0 ? eventData.memoriesPhotos : DEFAULT_WEDDING_IMAGES.memories;
-  const coupleDisplayName = getCoupleDisplayName(eventData.groomName, eventData.brideName);
+  const coupleDisplayName = displayNames(people, eventData.groomName, eventData.brideName);
 
   return (
     <div className="min-h-screen max-w-2xl mx-auto p-4 md:p-6 flex flex-col" style={templateStyle(activeTemplate)}>
@@ -1664,6 +1683,7 @@ export default function App() {
                     template={activeTemplate}
                     groomName={eventData.groomName}
                     brideName={eventData.brideName}
+                    people={people}
                     occasion={eventData.occasion}
                     date={eventData.date}
                     time={eventData.time}
@@ -1752,12 +1772,17 @@ export default function App() {
                       className="text-center flex-1"
                     >
                       <div className="w-56 h-56 mx-auto rounded-full overflow-hidden mb-6 border-4 border-[var(--accent-soft)] shadow-lg">
-                        <img src={previewGroomPhoto} className="w-full h-full object-cover" alt="Groom" />
+                        <img src={previewGroomPhoto} className="w-full h-full object-cover" alt={people.p1} />
                       </div>
-                      <h2 className="text-3xl font-serif font-bold text-gray-800 mb-2">{eventData.groomName || 'Groom'}</h2>
-                      <p className="text-gray-500 italic mb-1">Son of</p>
-                      <p className="text-gray-700 font-medium text-lg">{eventData.groomParents || "Groom's Parents"}</p>
+                      <h2 className="text-3xl font-serif font-bold text-gray-800 mb-2">{eventData.groomName || people.p1}</h2>
+                      {people.parents ? (<>
+                        <p className="text-gray-500 italic mb-1">Son of</p>
+                        <p className="text-gray-700 font-medium text-lg">{eventData.groomParents || "Groom's Parents"}</p>
+                      </>) : (
+                        <p className="text-xs uppercase tracking-[0.3em] text-[var(--accent)]">{people.p1}</p>
+                      )}
                     </motion.div>
+                    {people.couple && (<>
                     
                     <motion.div 
                       initial={{ opacity: 0, scale: 0 }}
@@ -1777,12 +1802,17 @@ export default function App() {
                       className="text-center flex-1"
                     >
                       <div className="w-56 h-56 mx-auto rounded-full overflow-hidden mb-6 border-4 border-[var(--accent-soft)] shadow-lg">
-                        <img src={previewBridePhoto} className="w-full h-full object-cover" alt="Bride" />
+                        <img src={previewBridePhoto} className="w-full h-full object-cover" alt={people.p2} />
                       </div>
-                      <h2 className="text-3xl font-serif font-bold text-gray-800 mb-2">{eventData.brideName || 'Bride'}</h2>
-                      <p className="text-gray-500 italic mb-1">Daughter of</p>
-                      <p className="text-gray-700 font-medium text-lg">{eventData.brideParents || "Bride's Parents"}</p>
+                      <h2 className="text-3xl font-serif font-bold text-gray-800 mb-2">{eventData.brideName || people.p2}</h2>
+                      {people.parents ? (<>
+                        <p className="text-gray-500 italic mb-1">Daughter of</p>
+                        <p className="text-gray-700 font-medium text-lg">{eventData.brideParents || "Bride's Parents"}</p>
+                      </>) : (
+                        <p className="text-xs uppercase tracking-[0.3em] text-[var(--accent)]">{people.p2}</p>
+                      )}
                     </motion.div>
+                    </>)}
                   </div>
                 </div>
 
@@ -1956,7 +1986,7 @@ export default function App() {
                             <span className="italic opacity-50 text-gray-600">No menu added. Click the pencil icon to add one.</span>
                           </div>
                         ) : (
-                          <BonAppetitMenu menu={eventData.menu} />
+                          <BonAppetitMenu menu={eventData.menu} title={people.feast} />
                         )}
                       </motion.div>
                     )}
@@ -2470,6 +2500,7 @@ export default function App() {
           >
             <TemplatePicker
               eventLabel={eventData.occasion || 'Event'}
+              eventType={eventData.eventType}
               selectedId={activeTemplate.id}
               onBack={() => setShowTemplatePicker(false)}
               backLabel="Done"

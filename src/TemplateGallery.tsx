@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowLeft, ArrowRight, BadgeCheck, Check, Crown, Gem, Heart, PencilLine, Plus, ShieldCheck, Sparkle, Star, X } from 'lucide-react';
-import { EVENT_TYPES, TEMPLATES, TIERS, TIER_FEATURES, tierIncludes, type EventType, type InviteTemplate, type Tier } from './templates';
+import { EVENT_TYPES, TEMPLATES, TIERS, TIER_FEATURES, tierIncludes, tierPrice, PAYMENTS_ENABLED, type EventType, type InviteTemplate, type Tier } from './templates';
 import { FloralArch, sceneColors } from './GrandEntrance';
+import { peopleFor, displayNames, type People } from './people';
 
 const TIER_ICONS: Record<Tier, React.ElementType> = { luxury: Crown, premium: Gem, standard: Star, basic: Sparkle };
 
@@ -69,12 +70,12 @@ export const EventHome = ({ onSelect }: { onSelect: (event: EventType) => void }
         <div className="w-16 h-16 mx-auto rounded-2xl bg-[#fbe3e8] flex items-center justify-center text-[#b83a5a]">
           <Heart size={28} fill="currentColor" />
         </div>
-        <h2 className="text-2xl md:text-3xl font-bold text-white mt-5">Free to design — pay only when you're ready</h2>
+        <h2 className="text-2xl md:text-3xl font-bold text-white mt-5">{PAYMENTS_ENABLED ? "Free to design — pay only when you're ready" : 'Free to design, free to share'}</h2>
         <p className="text-gray-400 mt-2">Personalize your invitation website with zero commitment</p>
         <div className="mt-6 space-y-3 text-left">
           {[
             { icon: PencilLine, text: 'Edit and preview multiple times' },
-            { icon: BadgeCheck, text: "Pay only when you're ready to share" },
+            { icon: BadgeCheck, text: PAYMENTS_ENABLED ? "Pay only when you're ready to share" : 'Share with all your guests for free' },
             { icon: ShieldCheck, text: 'No ads · No hidden charges' },
           ].map(({ icon: Icon, text }) => (
             <div key={text} className="flex items-center gap-4 bg-white/[0.06] border border-white/10 rounded-2xl px-4 py-3">
@@ -96,15 +97,15 @@ export const EventHome = ({ onSelect }: { onSelect: (event: EventType) => void }
 );
 
 // Miniature mock of the invitation cover, drawn with the template's own colours and font.
-const TemplateThumb = ({ t }: { t: InviteTemplate }) =>
+const TemplateThumb = ({ t, p }: { t: InviteTemplate; p: People }) =>
   t.hero === 'card' ? (
     <div className="relative aspect-[3/4] rounded-xl overflow-hidden" style={{ background: `linear-gradient(180deg, ${sceneColors(t).from}, ${sceneColors(t).to})` }}>
       <img src={t.image} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover opacity-20" />
       <FloralArch template={t} />
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6 pt-6" style={{ color: t.accentDark, fontFamily: t.font }}>
-        <p className="text-lg md:text-xl uppercase leading-tight tracking-wider">Rahul</p>
-        <p className="text-sm" style={{ color: t.accent }}>&amp;</p>
-        <p className="text-lg md:text-xl uppercase leading-tight tracking-wider">Anjali</p>
+        <p className="text-lg md:text-xl uppercase leading-tight tracking-wider">{p.p1Ex}</p>
+        {p.couple && <p className="text-sm" style={{ color: t.accent }}>&amp;</p>}
+        {p.couple && <p className="text-lg md:text-xl uppercase leading-tight tracking-wider">{p.p2Ex}</p>}
         <p className="text-[8px] tracking-[0.3em] uppercase mt-2 font-sans" style={{ color: t.accent }}>Wedding Date</p>
         <p className="text-sm">12/12/26</p>
       </div>
@@ -116,7 +117,7 @@ const TemplateThumb = ({ t }: { t: InviteTemplate }) =>
       <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-black/30 to-black/75" />
       <div className="absolute inset-x-0 bottom-0 p-4 text-center text-white">
         <p className="text-[10px] tracking-[0.3em] uppercase opacity-80" style={{ color: t.accentSoft }}>Save the Date</p>
-        <p className="text-xl md:text-2xl leading-tight mt-1" style={{ fontFamily: t.font }}>Rahul &amp; Anjali</p>
+        <p className="text-xl md:text-2xl leading-tight mt-1" style={{ fontFamily: t.font }}>{displayNames(p, p.p1Ex, p.p2Ex || '')}</p>
         <div className="h-0.5 w-10 mx-auto my-2 rounded-full" style={{ background: t.accent }} />
         <p className="text-[10px] opacity-80">12 · 12 · 2026</p>
       </div>
@@ -128,7 +129,7 @@ const TemplateThumb = ({ t }: { t: InviteTemplate }) =>
       </div>
       <div className="flex-1 flex flex-col items-center justify-center text-center px-3" style={{ background: t.accentSoft }}>
         <p className="text-[9px] tracking-[0.3em] uppercase" style={{ color: t.accent }}>Save the Date</p>
-        <p className="text-lg md:text-xl leading-tight text-gray-800 mt-0.5" style={{ fontFamily: t.font }}>Rahul &amp; Anjali</p>
+        <p className="text-lg md:text-xl leading-tight text-gray-800 mt-0.5" style={{ fontFamily: t.font }}>{displayNames(p, p.p1Ex, p.p2Ex || '')}</p>
         <div className="h-0.5 w-8 my-1.5 rounded-full" style={{ background: t.accent }} />
         <p className="text-[9px] text-gray-500">12 · 12 · 2026</p>
       </div>
@@ -137,12 +138,14 @@ const TemplateThumb = ({ t }: { t: InviteTemplate }) =>
 
 export const TemplatePicker = ({
   eventLabel,
+  eventType,
   selectedId,
   onSelect,
   onBack,
   backLabel = 'Back',
 }: {
   eventLabel: string;
+  eventType?: string;
   selectedId?: string;
   onSelect: (t: InviteTemplate) => void;
   onBack?: () => void;
@@ -153,6 +156,7 @@ export const TemplatePicker = ({
   const [showBenefits, setShowBenefits] = useState(false);
   const tierInfo = TIERS.find(t => t.id === tier)!;
   const designs = TEMPLATES.filter(t => t.tier === tier);
+  const people = peopleFor(eventType);
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-6 md:py-10">
@@ -178,8 +182,8 @@ export const TemplatePicker = ({
               <Icon size={20} />
               <span className="flex flex-col md:flex-row items-center md:gap-2 leading-tight">
                 {t.label}
-                <span className={`text-[10px] md:text-sm font-bold px-1.5 md:px-2 py-0.5 rounded-full ${t.price === 0 ? 'bg-emerald-100 text-emerald-700' : active ? 'bg-[#7a1424]/10 text-[#7a1424]' : 'bg-white/10 text-gray-300'}`}>
-                  {t.price === 0 ? 'Free' : `₹${t.price}`}
+                <span className={`text-[10px] md:text-sm font-bold px-1.5 md:px-2 py-0.5 rounded-full ${tierPrice(t.id) === 0 ? 'bg-emerald-100 text-emerald-700' : active ? 'bg-[#7a1424]/10 text-[#7a1424]' : 'bg-white/10 text-gray-300'}`}>
+                  {tierPrice(t.id) === 0 ? 'Free' : `₹${tierPrice(t.id)}`}
                 </span>
               </span>
             </button>
@@ -216,13 +220,18 @@ export const TemplatePicker = ({
                         <span className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${ok ? 'bg-[#efe6dc] text-[#8a6a52]' : 'bg-gray-100 text-gray-400'}`}>
                           {ok ? <Check size={15} /> : <X size={14} />}
                         </span>
-                        {ok ? f.label : `No ${f.label.charAt(0).toLowerCase()}${f.label.slice(1)}`}
+                        {(() => {
+                          // Wording follows the occasion (no "couple" on a birthday).
+                          const label = f.label === 'Couple photos & parents' && !people.parents
+                            ? `${people.couple ? `${people.p1} & ${people.p2}` : people.p1} photos` : f.label;
+                          return ok ? label : `No ${label.charAt(0).toLowerCase()}${label.slice(1)}`;
+                        })()}
                       </li>
                     );
                   })}
                 </ul>
                 <div className="border-t border-gray-200 mt-6 pt-4 flex items-center justify-center gap-2 text-xs md:text-sm text-gray-500">
-                  <ShieldCheck size={16} /> {tierInfo.price === 0 ? 'Free forever · No hidden fees' : 'Secure UPI payment · Pay only when you share · No hidden fees'}
+                  <ShieldCheck size={16} /> {tierPrice(tier) === 0 ? 'Free forever · No hidden fees' : 'Secure UPI payment · Pay only when you share · No hidden fees'}
                 </div>
               </div>
             </motion.div>
@@ -254,7 +263,7 @@ export const TemplatePicker = ({
               style={{ background: t.accentSoft, ['--tw-ring-color' as any]: t.accent }}
             >
               <div className="relative">
-                <TemplateThumb t={t} />
+                <TemplateThumb t={t} p={people} />
                 {selected && (
                   <span className="absolute top-2 right-2 w-8 h-8 rounded-full text-white flex items-center justify-center shadow" style={{ background: t.accent }}>
                     <Check size={18} />

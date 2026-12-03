@@ -1,11 +1,13 @@
 // Shared helpers for the link-preview functions (files starting with _ are not routes).
 import config from '../firebase-applet-config.json';
+import { peopleFor, displayNames } from '../src/people';
 
 export const DEFAULT_GROOM = 'https://images.unsplash.com/photo-1550005809-91ad75fb315f?auto=format&fit=crop&w=400&q=80';
 export const DEFAULT_BRIDE = 'https://images.unsplash.com/photo-1585241920473-b472eb9ffbae?auto=format&fit=crop&w=400&q=80';
 
 export type Invite = {
   occasion: string;
+  eventType: string;
   groomName: string;
   brideName: string;
   date: string;
@@ -29,6 +31,7 @@ export async function getInvite(id: string): Promise<Invite | null> {
   const str = (k: string) => (f[k]?.stringValue as string) || '';
   return {
     occasion: str('occasion'),
+    eventType: str('eventType'),
     groomName: str('groomName'),
     brideName: str('brideName'),
     date: str('date'),
@@ -39,7 +42,7 @@ export async function getInvite(id: string): Promise<Invite | null> {
   };
 }
 
-export const coupleName = (i: Invite) => `${i.groomName || 'Groom'} & ${i.brideName || 'Bride'}`;
+export const coupleName = (i: Invite) => displayNames(peopleFor(i.eventType), i.groomName, i.brideName);
 
 export function formatWhen(i: Invite) {
   if (!i.date) return '';
