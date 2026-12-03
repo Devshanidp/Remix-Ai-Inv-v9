@@ -31,6 +31,7 @@ service cloud.firestore {
     //   - musicName: string (optional)
     //   - templateId: string (optional) - chosen invitation design
     //   - createdAt: number (required, immutable)
+    //   - paid: bool (optional) - set ONLY by admin after payment
     //
     // Collection: invitations/{inviteId}/rsvps
     // Document ID: Auto-generated
@@ -95,30 +96,47 @@ service cloud.firestore {
              isValidOptionalString('dietary', 0, 500);
     }
 
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isCreator() {
+      return isSignedIn() && resource.data.creatorId == request.auth.uid;
+    }
+
     match /invitations/{inviteId} {
-      // Anyone can read an invitation (so guests can see it)
+      // Anyone can read an invitation (guests + link previews).
       allow read: if true;
-      
-      // Anyone can create an invitation
-      allow create: if isValidInvitation(request.resource.data);
-      
-      // Anyone can update an invitation
-      allow update: if isValidInvitation(request.resource.data) && 
-                    (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt);
-                    
-      allow delete: if true;
+
+      // Creator must be signed in (anonymous auth is fine), own the doc,
+      // and may not mark it as paid. `paid` is set only from the Firebase
+      // console / Admin SDK, which bypass these rules.
+      allow create: if isSignedIn() &&
+                    isValidInvitation(request.resource.data) &&
+                    request.resource.data.creatorId == request.auth.uid &&
+                    request.resource.data.get('paid', false) == false;
+
+      // Only the creator can edit; creatorId, createdAt and paid can't change.
+      allow update: if isCreator() &&
+                    isValidInvitation(request.resource.data) &&
+                    request.resource.data.creatorId == resource.data.creatorId &&
+                    request.resource.data.get('createdAt', 0) == resource.data.get('createdAt', 0) &&
+                    request.resource.data.get('paid', false) == resource.data.get('paid', false);
+
+      allow delete: if isCreator();
 
       match /rsvps/{rsvpId} {
-        // Anyone can create an RSVP (guests responding)
-        allow create: if isValidRSVP(request.resource.data);
-        
-        // Anyone can read the RSVPs
-        allow read: if true;
-                    
-        // Anyone can delete RSVPs
-        allow delete: if true;
-                      
-        // RSVPs cannot be updated
+        function isInviteCreator() {
+          return isSignedIn() &&
+                 get(/databases/$(database)/documents/invitations/$(inviteId)).data.creatorId == request.auth.uid;
+        }
+
+        // Guests (no sign-in) can RSVP to an existing invitation.
+        allow create: if exists(/databases/$(database)/documents/invitations/$(inviteId)) &&
+                      isValidRSVP(request.resource.data);
+
+        // Only the creator sees and manages the guest list.
+        allow read, delete: if isInviteCreator();
         allow update: if false;
       }
     }

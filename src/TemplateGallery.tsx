@@ -277,7 +277,7 @@ export const TemplatePicker = ({
 };
 
 // Shown when a paid design is picked. Drop the QR image at public/payment-qr.png.
-export const PaymentModal = ({ template, price, tierLabel, onClose }: { template: InviteTemplate; price: number; tierLabel: string; onClose: () => void }) => {
+export const PaymentModal = ({ template, price, tierLabel, inviteId, onClose }: { template: InviteTemplate; price: number; tierLabel: string; inviteId?: string | null; onClose: () => void }) => {
   const [qrMissing, setQrMissing] = useState(false);
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}
@@ -305,9 +305,10 @@ export const PaymentModal = ({ template, price, tierLabel, onClose }: { template
           Pay ₹{price} with UPI app
         </a>
         <p className="text-gray-500 text-xs mt-2 select-all">UPI ID: shanid77shan@okhdfcbank</p>
-        <p className="text-gray-500 text-xs mt-3">After paying, send the payment screenshot on WhatsApp and we'll unlock sharing for you.</p>
+        {inviteId && <p className="text-gray-700 text-xs mt-3">Invitation ID: <span className="font-mono font-bold select-all">{inviteId}</span></p>}
+        <p className="text-gray-500 text-xs mt-2">After paying, send the payment screenshot on WhatsApp. Sharing unlocks here automatically once we confirm. You can keep this window open.</p>
         <a
-          href={`https://wa.me/918848133032?text=${encodeURIComponent(`Hi! I paid ₹${price} to J@S Tech Solution for the ${template.name} (${tierLabel}) invitation. Sharing the payment screenshot.`)}`}
+          href={`https://wa.me/918848133032?text=${encodeURIComponent(`Hi! I paid ₹${price} to J@S Tech Solution for the ${template.name} (${tierLabel}) invitation${inviteId ? ` (ID: ${inviteId})` : ''}. Sharing the payment screenshot.`)}`}
           target="_blank"
           rel="noopener noreferrer"
           className="mt-4 flex items-center justify-center gap-2 w-full bg-[#25D366] text-white font-bold py-3 rounded-full hover:bg-[#20bd5a]"

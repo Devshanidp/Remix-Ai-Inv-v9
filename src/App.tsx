@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Send, Image as ImageIcon, Upload, Eye, X, Check, MapPin, Calendar, Share2, Copy, Users, Wand2, Settings, Pencil, Music, Play, Pause, UtensilsCrossed, ArrowLeft } from 'lucide-react';
-import { db } from './firebase';
+import { db, ensureUser, currentUid } from './firebase';
 import { doc, setDoc, getDoc, collection, addDoc, onSnapshot, updateDoc } from 'firebase/firestore';
 import { getTemplate, templateStyle, DEFAULT_TEMPLATE_ID, TIERS, tierPrice, tierSections, nextStepFor, type Section, type EventType, type InviteTemplate } from './templates';
 import { EventHome, PaymentModal, TemplatePicker } from './TemplateGallery';
@@ -568,6 +568,12 @@ export default function App() {
   // Firebase states
   const [inviteId, setInviteId] = useState<string | null>(null);
   const [isViewMode, setIsViewMode] = useState(false);
+  // Paid designs: set to true by the admin (Firebase console) after payment is confirmed.
+  const [isPaid, setIsPaid] = useState(false);
+  // Viewer is the person who made this invitation (can see RSVPs / edit).
+  const [isCreator, setIsCreator] = useState(false);
+  // Guest opened a paid design that hasn't been paid for yet.
+  const [notActive, setNotActive] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   // Share & Edit State
   const [showShareModal, setShowShareModal] = useState(false);
@@ -639,7 +645,16 @@ export default function App() {
           const docRef = doc(db, 'invitations', id);
           const docSnap = await getDoc(docRef);
           if (docSnap.exists()) {
-            setEventData(prev => ({ ...prev, ...(docSnap.data() as any) }));
+            const data = docSnap.data() as any;
+            const uid = await currentUid();
+            const mine = !!uid && data.creatorId === uid;
+            setIsCreator(mine);
+            setIsPaid(data.paid === true);
+            if (!mine && data.paid !== true && tierPrice(getTemplate(data.templateId).tier) > 0) {
+              setNotActive(true);
+              return;
+            }
+            setEventData(prev => ({ ...prev, ...data }));
             setShowPreview(true);
             setIsPublished(true);
           } else {
@@ -662,8 +677,17 @@ export default function App() {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
+  // Creator watches the paid flag so sharing unlocks as soon as the admin confirms payment.
   useEffect(() => {
-    if (!inviteId) return;
+    if (!inviteId || (isViewMode && !isCreator)) return;
+    return onSnapshot(doc(db, 'invitations', inviteId), snap => {
+      setIsPaid(snap.data()?.paid === true);
+    }, () => {});
+  }, [inviteId, isViewMode, isCreator]);
+
+  useEffect(() => {
+    // Only the creator may read RSVPs (see firestore.rules).
+    if (!inviteId || (isViewMode && !isCreator)) return;
     const rsvpsRef = collection(db, 'invitations', inviteId, 'rsvps');
     const unsubscribe = onSnapshot(rsvpsRef, (snapshot) => {
       const rsvpData: RSVP[] = [];
@@ -677,7 +701,7 @@ export default function App() {
       console.error("Error fetching RSVPs", error);
     });
     return () => unsubscribe();
-  }, [inviteId]);
+  }, [inviteId, isViewMode, isCreator]);
 
   // TEMP test helper: fills sample details and opens the preview. Remove before launch.
   const fillTestData = (templateId?: string, occasion?: string) => {
@@ -1163,12 +1187,10 @@ export default function App() {
 
   const handleShareClick = async () => {
     // Paid designs: building and previewing is free, sharing needs payment.
-    if (tierPrice(getTemplate(eventData.templateId).tier) > 0) {
-      setPayFor(getTemplate(eventData.templateId));
-      return;
-    }
+    const needsPayment = tierPrice(getTemplate(eventData.templateId).tier) > 0 && !isPaid;
     setIsPublishing(true);
     try {
+      const uid = await ensureUser();
       const isFirstPublish = !inviteId;
       let finalId = inviteId;
 
@@ -1178,9 +1200,11 @@ export default function App() {
 
       const inviteRef = doc(db, 'invitations', finalId);
       
+      // `paid` is never written by the app; only the admin can set it.
+      const { paid: _paid, ...rest } = eventData as any;
       const dataToSave: any = {
-        ...eventData,
-        creatorId: 'anonymous',
+        ...rest,
+        creatorId: uid,
       };
 
       // Avoid a blocking pre-read; reads fail first when client is offline.
@@ -1195,6 +1219,14 @@ export default function App() {
       ]);
 
       setInviteId(finalId);
+      setIsCreator(true);
+
+      // Saved as a draft so the admin can find it by ID; guests see it only once paid.
+      if (needsPayment) {
+        setPayFor(getTemplate(eventData.templateId));
+        setIsPublishing(false);
+        return;
+      }
       setIsPublished(true);
       
       const newUrl = `${window.location.origin}/i/${finalId}`;
@@ -1222,6 +1254,14 @@ export default function App() {
     }
     setIsPublishing(false);
   };
+
+  // Admin marked it paid while the payment window was open: continue to sharing.
+  useEffect(() => {
+    if (isPaid && payFor) {
+      setPayFor(null);
+      handleShareClick();
+    }
+  }, [isPaid]);
 
   const handleEditSave = () => {
     if (!editingMessage) return;
@@ -1254,6 +1294,15 @@ export default function App() {
 
   if (isLoading) {
     return <div className="min-h-screen flex items-center justify-center"><Wand2 className="animate-spin text-[var(--accent)]" size={32} /></div>;
+  }
+
+  if (notActive) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center text-center p-6 bg-[#fdf8f3]">
+        <h1 className="text-2xl font-bold text-gray-800 font-['Playfair_Display',serif]">This invitation isn't live yet</h1>
+        <p className="text-gray-500 mt-2 max-w-sm">The hosts are still finishing it. Please check back soon.</p>
+      </div>
+    );
   }
 
   if (!isViewMode && screen === 'home') {
@@ -2439,6 +2488,7 @@ export default function App() {
             template={payFor}
             price={tierPrice(payFor.tier)}
             tierLabel={TIERS.find(x => x.id === payFor.tier)!.label}
+            inviteId={inviteId}
             onClose={() => setPayFor(null)}
           />
         )}
