@@ -507,6 +507,9 @@ const MusicPlayer = ({ url, name, isViewMode, isPublished, hasRsvps }: { url: st
   );
 };
 
+// "Test fill" only shows on the main domain (and local dev), not the vercel.app ones.
+const SHOW_TEST_FILL = ['invitation.devshanidp.xyz', 'localhost', '127.0.0.1'].includes(window.location.hostname);
+
 const BLANK_EVENT = {
   occasion: '',
   eventType: '',
@@ -1367,12 +1370,14 @@ export default function App() {
               >
                 Change design
               </button>
+              {SHOW_TEST_FILL && (
               <button
                 onClick={() => fillTestData()}
                 className="bg-amber-100 text-amber-800 font-bold px-3 py-1.5 rounded-full hover:brightness-95 transition"
               >
                 Test fill
               </button>
+              )}
             </div>
           </div>
           <AnimatePresence initial={false}>
