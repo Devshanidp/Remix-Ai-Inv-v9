@@ -1378,6 +1378,14 @@ export default function App() {
                 Test fill
               </button>
               )}
+              {SHOW_TEST_FILL && (
+              <a
+                href="/nikah"
+                className="bg-sky-100 text-sky-900 font-bold px-3 py-1.5 rounded-full hover:brightness-95 transition"
+              >
+                Test wedding
+              </a>
+              )}
             </div>
           </div>
           <AnimatePresence initial={false}>
