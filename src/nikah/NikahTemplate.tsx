@@ -287,9 +287,14 @@ export default function NikahTemplate({ data, showRsvp = true, showWishes = true
   const song = showMusic ? d.song : '';
   const date = d.eventDateISO ? new Date(d.eventDateISO) : null;
 
+  // Lock scrolling (the page, or the app's preview panel the template sits in) while the cover shows.
+  const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    document.body.style.overflow = gate === 'gone' ? '' : 'hidden';
-    return () => { document.body.style.overflow = ''; };
+    const lock = gate === 'gone' ? '' : 'hidden';
+    const panel = root.current?.parentElement?.closest<HTMLElement>('.overflow-y-auto');
+    document.body.style.overflow = lock;
+    if (panel) panel.style.overflow = lock;
+    return () => { document.body.style.overflow = ''; if (panel) panel.style.overflow = ''; };
   }, [gate]);
 
   useEffect(() => {
@@ -326,7 +331,7 @@ export default function NikahTemplate({ data, showRsvp = true, showWishes = true
   ].filter(f => f.p || f.h || f.g);
 
   return (
-    <div className="nk">
+    <div className="nk" ref={root}>
       {song && <audio ref={audio} src={song} loop preload="auto" />}
       <Petals />
 

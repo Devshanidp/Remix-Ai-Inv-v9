@@ -17,3 +17,24 @@
   --accent-dark: #7a1424;
   --accent-soft: #efe8fb;
 }
+
+/* Horizontal chip rows without a visible scrollbar. */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Design demos show inside a phone on wider screens, like guests will see them.
+   The transform makes fixed-position parts of a design (cover gate, sound button) stay inside the phone. */
+@media (min-width: 768px) {
+  .phone-frame {
+    flex: none !important;
+    width: 400px;
+    height: min(840px, calc(100dvh - 104px));
+    margin: 20px auto;
+    border: 10px solid #22161b;
+    border-radius: 46px;
+    transform: translateZ(0);
+    box-shadow: 0 30px 70px rgba(60, 20, 35, 0.25);
+    --nk-h: calc(min(840px, 100dvh - 104px) - 20px);
+    background: #fff;
+  }
+}

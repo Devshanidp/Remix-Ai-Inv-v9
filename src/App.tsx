@@ -1335,7 +1335,7 @@ export default function App() {
   }
   if (!isViewMode && screen === 'templates' && selectedEvent && !demo) {
     return (
-      <div className="min-h-screen bg-[#0d0b0e]">
+      <div className="min-h-screen bg-[#fffdfc]">
         <TemplatePicker
           eventLabel={selectedEvent.label}
           eventType={selectedEvent.id}
@@ -1665,7 +1665,7 @@ export default function App() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: '100%' }}
             transition={{ type: 'spring', bounce: 0, duration: 0.4 }}
-            className={`fixed inset-0 z-50 bg-white flex flex-col overflow-hidden ${isViewMode ? 'static min-h-screen' : ''}`}
+            className={`fixed inset-0 z-50 flex flex-col overflow-hidden ${demo ? 'bg-[#f7eef1]' : 'bg-white'} ${isViewMode ? 'static min-h-screen' : ''}`}
           >
             {/* Modal Header */}
             {!isViewMode && (
@@ -1684,7 +1684,7 @@ export default function App() {
 
             {/* Generated Website Content */}
             {activeTemplate.layout === 'cloud-nikah' ? (
-              <div className="flex-1 overflow-y-auto">
+              <div className={`flex-1 overflow-y-auto ${demo ? 'phone-frame' : ''}`}>
                 <React.Suspense fallback={null}>
                   <NikahTemplate
                     data={fromEventData(eventData, activeTemplate.image)}
@@ -1692,7 +1692,7 @@ export default function App() {
                     showWishes={has('rsvp')}
                     showCountdown={has('countdown')}
                     showMusic={has('music')}
-                    soundTop={isViewMode ? 0 : 64}
+                    soundTop={isViewMode || demo ? 0 : 64}
                     onRsvp={inviteId ? async r => {
                       await addDoc(collection(db, 'invitations', inviteId, 'rsvps'), { ...r, dietary: '', timestamp: Date.now() });
                     } : undefined}
@@ -1701,7 +1701,7 @@ export default function App() {
                 </React.Suspense>
               </div>
             ) : (
-            <div className="flex-1 overflow-y-auto bg-gray-50">
+            <div className={`flex-1 overflow-y-auto bg-gray-50 ${demo ? 'phone-frame' : ''}`}>
               <div className="max-w-4xl mx-auto bg-white min-h-full shadow-sm pb-20 relative">
                 
                 {/* Music Player */}
@@ -2536,7 +2536,7 @@ export default function App() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[80] bg-[#0d0b0e] overflow-y-auto"
+            className="fixed inset-0 z-[80] bg-[#fffdfc] overflow-y-auto"
           >
             <TemplatePicker
               eventLabel={eventData.occasion || 'Event'}

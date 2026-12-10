@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { ArrowLeft, ArrowRight, BadgeCheck, Check, Crown, Gem, Heart, PencilLine, Plus, ShieldCheck, Sparkle, Star, X } from 'lucide-react';
-import { EVENT_TYPES, TEMPLATES, TIERS, TIER_FEATURES, tierIncludes, tierPrice, PAYMENTS_ENABLED, type EventType, type InviteTemplate, type Tier } from './templates';
+import { ArrowLeft, ArrowRight, BadgeCheck, Check, Heart, Mail, PencilLine, Plus, Search, ShieldCheck, Star, X } from 'lucide-react';
+import { DESIGN_STYLES, EVENT_TYPES, TEMPLATES, TIERS, TIER_FEATURES, tierIncludes, tierPrice, PAYMENTS_ENABLED, type DesignStyle, type EventType, type InviteTemplate, type Tier } from './templates';
 import { FloralArch, sceneColors } from './GrandEntrance';
-import { peopleFor, displayNames, type People } from './people';
+import { peopleFor, type People } from './people';
 
-const TIER_ICONS: Record<Tier, React.ElementType> = { luxury: Crown, premium: Gem, standard: Star, basic: Sparkle };
 
 export const EventHome = ({ onSelect }: { onSelect: (event: EventType) => void }) => (
   <div className="min-h-screen bg-[#0d0b0e]">
@@ -96,45 +95,51 @@ export const EventHome = ({ onSelect }: { onSelect: (event: EventType) => void }
   </div>
 );
 
-// Miniature mock of the invitation cover, drawn with the template's own colours and font.
-const TemplateThumb = ({ t, p }: { t: InviteTemplate; p: People }) =>
-  t.hero === 'card' ? (
-    <div className="relative aspect-[3/4] rounded-xl overflow-hidden" style={{ background: `linear-gradient(180deg, ${sceneColors(t).from}, ${sceneColors(t).to})` }}>
-      <img src={t.image} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover opacity-20" />
-      <FloralArch template={t} />
-      <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6 pt-6" style={{ color: t.accentDark, fontFamily: t.font }}>
-        <p className="text-lg md:text-xl uppercase leading-tight tracking-wider">{p.p1Ex}</p>
-        {p.couple && <p className="text-sm" style={{ color: t.accent }}>&amp;</p>}
-        {p.couple && <p className="text-lg md:text-xl uppercase leading-tight tracking-wider">{p.p2Ex}</p>}
-        <p className="text-[8px] tracking-[0.3em] uppercase mt-2 font-sans" style={{ color: t.accent }}>Wedding Date</p>
-        <p className="text-sm">12/12/26</p>
+// Tall phone-shaped cover of a design, drawn with the template's own photo, colours and font.
+const BISMILLAH_AR = 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ';
+const DesignCover = ({ t, p, occasion }: { t: InviteTemplate; p: People; occasion: string }) => {
+  const nikah = t.style === 'nikah';
+  const names = p.couple ? [p.p2Ex || '', p.p1Ex] : [p.p1Ex];
+  const light = t.layout === 'cloud-nikah' || t.hero !== 'dark';
+  const ink = t.layout === 'cloud-nikah' ? '#1f3358' : light ? t.accentDark : '#fff';
+  const gold = t.layout === 'cloud-nikah' ? '#b08a43' : light ? t.accent : t.accentSoft;
+  const overlay = t.layout === 'cloud-nikah'
+    ? 'linear-gradient(180deg,rgba(246,249,253,.92) 0%,rgba(246,249,253,.35) 30%,rgba(246,249,253,.1) 48%,rgba(246,249,253,.85) 66%,#f6f9fd 100%)'
+    : t.hero === 'dark'
+      ? 'linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,.15) 40%,rgba(0,0,0,.25) 60%,rgba(0,0,0,.8) 100%)'
+      : `linear-gradient(180deg,${t.accentSoft}f2 0%,${t.accentSoft}b3 30%,${t.accentSoft}33 50%,${t.accentSoft}e6 72%,${t.accentSoft} 100%)`;
+  return (
+    <div className="relative aspect-[9/15] rounded-[26px] overflow-hidden shadow-[0_10px_30px_rgba(60,20,30,0.12)]"
+      style={t.hero === 'card' ? { background: `linear-gradient(180deg, ${sceneColors(t).from}, ${sceneColors(t).to})` } : { background: t.accentSoft }}>
+      <img src={t.image} alt="" loading="lazy" className={`absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 ${t.hero === 'card' ? 'opacity-25' : ''}`} />
+      {t.hero === 'card' ? <FloralArch template={t} /> : <div className="absolute inset-0" style={{ background: overlay }} />}
+      {t.layout === 'cloud-nikah' && <div className="absolute inset-3 rounded-[18px] border pointer-events-none" style={{ borderColor: 'rgba(195,161,91,.7)' }} />}
+      <div className="absolute inset-0 flex flex-col items-center text-center px-3 md:px-5 pt-12 md:pt-16 pb-4 md:pb-6" style={{ color: ink }}>
+        <div className="min-h-[40px] md:min-h-[52px]">
+          {nikah
+            ? <p dir="rtl" lang="ar" className="text-[15px] md:text-[24px] leading-relaxed whitespace-nowrap" style={{ fontFamily: '"Amiri", serif', color: gold }}>{BISMILLAH_AR}</p>
+            : <p className="text-[7.5px] md:text-[10px] tracking-[0.3em] uppercase mt-1" style={{ color: gold, fontFamily: '"Cinzel", serif' }}>{p.cardTop}</p>}
+          {nikah && <p className="text-[7px] md:text-[9px] tracking-[0.3em] uppercase mt-1 opacity-80" style={{ fontFamily: '"Cinzel", serif' }}>In the name of Allah</p>}
+        </div>
+        <div className="flex-1 flex flex-col items-center justify-center w-full" style={{ fontFamily: t.font }}>
+          <p className="text-[7.5px] md:text-[9px] tracking-[0.3em] uppercase mb-1.5 md:mb-2 opacity-80" style={{ fontFamily: '"Cinzel", serif' }}>The {occasion.toLowerCase()} of</p>
+          <p className="text-[26px] md:text-[42px] leading-[1.05] break-words" style={{ textShadow: light ? 'none' : '0 2px 12px rgba(0,0,0,.4)' }}>{names[0]}</p>
+          {names[1] && <><p className="italic text-xl md:text-2xl my-0.5" style={{ color: gold }}>&amp;</p>
+            <p className="text-[26px] md:text-[42px] leading-[1.05] break-words" style={{ textShadow: light ? 'none' : '0 2px 12px rgba(0,0,0,.4)' }}>{names[1]}</p></>}
+          <div className="flex items-center gap-2 my-3" style={{ color: gold }}><span className="h-px w-8 bg-current" /><span className="text-[8px]">◆</span><span className="h-px w-8 bg-current" /></div>
+          <p className="text-[8px] md:text-[11px] tracking-[0.25em] md:tracking-[0.3em] uppercase" style={{ fontFamily: '"Cinzel", serif' }}>12 December 2026</p>
+        </div>
+        <p className="text-[10px] md:text-[11px] italic opacity-70 flex items-center gap-1.5" style={{ fontFamily: '"Cormorant Garamond", serif' }}>
+          <Mail size={12} /> Invitation
+        </p>
       </div>
-      <span className="absolute top-2 left-2 text-[10px] font-bold font-sans bg-white/85 rounded-full px-2 py-0.5" style={{ color: t.accentDark }}>🎀 Curtain opening</span>
-    </div>
-  ) : t.hero === 'dark' ? (
-    <div className="relative aspect-[3/4] rounded-xl overflow-hidden bg-gray-900">
-      <img src={t.image} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
-      <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-black/30 to-black/75" />
-      <div className="absolute inset-x-0 bottom-0 p-4 text-center text-white">
-        <p className="text-[10px] tracking-[0.3em] uppercase opacity-80" style={{ color: t.accentSoft }}>Save the Date</p>
-        <p className="text-xl md:text-2xl leading-tight mt-1" style={{ fontFamily: t.font }}>{displayNames(p, p.p1Ex, p.p2Ex || '')}</p>
-        <div className="h-0.5 w-10 mx-auto my-2 rounded-full" style={{ background: t.accent }} />
-        <p className="text-[10px] opacity-80">12 · 12 · 2026</p>
-      </div>
-    </div>
-  ) : (
-    <div className="aspect-[3/4] rounded-xl overflow-hidden bg-white flex flex-col">
-      <div className="relative h-[62%]">
-        <img src={t.image} alt="" loading="lazy" className="w-full h-full object-cover" />
-      </div>
-      <div className="flex-1 flex flex-col items-center justify-center text-center px-3" style={{ background: t.accentSoft }}>
-        <p className="text-[9px] tracking-[0.3em] uppercase" style={{ color: t.accent }}>Save the Date</p>
-        <p className="text-lg md:text-xl leading-tight text-gray-800 mt-0.5" style={{ fontFamily: t.font }}>{displayNames(p, p.p1Ex, p.p2Ex || '')}</p>
-        <div className="h-0.5 w-8 my-1.5 rounded-full" style={{ background: t.accent }} />
-        <p className="text-[9px] text-gray-500">12 · 12 · 2026</p>
-      </div>
+      {t.entrance === 'curtain' && <span className="absolute bottom-9 md:bottom-12 left-1/2 -translate-x-1/2 text-[10px] font-bold bg-white/85 rounded-full px-2.5 py-1 whitespace-nowrap" style={{ color: t.accentDark }}>🎀 Curtain opening</span>}
     </div>
   );
+};
+
+const TIER_LABEL: Record<Tier, string> = { luxury: 'Signature', premium: 'Premium', standard: 'Standard', basic: 'Basic' };
+const priceText = (tier: Tier) => tierPrice(tier) === 0 ? 'Free' : `₹${tierPrice(tier).toLocaleString('en-IN')}`;
 
 export const TemplatePicker = ({
   eventLabel,
@@ -151,135 +156,129 @@ export const TemplatePicker = ({
   onBack?: () => void;
   backLabel?: string;
 }) => {
-  const initialTier = TEMPLATES.find(t => t.id === selectedId)?.tier || 'premium';
-  const [tier, setTier] = useState<Tier>(initialTier);
+  const [tier, setTier] = useState<Tier | 'all'>('all');
+  const [style, setStyle] = useState<DesignStyle | 'all'>('all');
+  const [search, setSearch] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
   const [showBenefits, setShowBenefits] = useState(false);
-  const tierInfo = TIERS.find(t => t.id === tier)!;
-  const designs = TEMPLATES.filter(t => t.tier === tier);
   const people = peopleFor(eventType);
+  const wedding = !!people.parents && people.couple;
+  const q = search.trim().toLowerCase();
+  // Signature (luxury) first, top picks first within a tier.
+  const rank = (t: InviteTemplate) => TIERS.findIndex(x => x.id === t.tier) * 2 + (t.topPick ? 0 : 1);
+  const pool = [...TEMPLATES].sort((a, b) => rank(a) - rank(b))
+    .filter(t => !q || `${t.name} ${t.tagline} ${t.style}`.toLowerCase().includes(q));
+  const designs = pool.filter(t => (tier === 'all' || t.tier === tier) && (style === 'all' || t.style === style));
+  const styleCount = (s: DesignStyle) => pool.filter(t => t.style === s && (tier === 'all' || t.tier === tier)).length;
+  const tierInfo = tier === 'all' ? null : TIERS.find(t => t.id === tier)!;
+
+  const chip = (active: boolean) =>
+    `shrink-0 rounded-full px-5 md:px-6 py-2.5 md:py-3 text-[15px] md:text-lg border transition-colors ${active ? 'bg-[#5e1526] border-[#5e1526] text-white' : 'bg-white border-[#eadde1] text-[#2a1a1f] hover:border-[#5e1526]/40'}`;
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-6 md:py-10">
-      {onBack && (
-        <button onClick={onBack} className="inline-flex items-center gap-2 text-gray-400 hover:text-white font-semibold mb-4">
-          <ArrowLeft size={18} /> {backLabel}
-        </button>
-      )}
-      <h1 className="text-3xl md:text-4xl font-bold text-white font-['Playfair_Display',serif]">Choose your {eventLabel} design</h1>
-      <p className="text-gray-400 mt-2 mb-6">A beautiful beginning to your {eventLabel.toLowerCase()}. Make it yours.</p>
+    <div className="bg-[#fffdfc] min-h-full font-['Jost',ui-sans-serif,system-ui]">
+      <div className="max-w-7xl mx-auto px-4 md:px-10 py-6 md:py-14">
+        {onBack && (
+          <button onClick={onBack} className="inline-flex items-center gap-2 text-[#7a5a62] hover:text-[#5e1526] font-medium mb-6">
+            <ArrowLeft size={18} /> {backLabel}
+          </button>
+        )}
+        <h1 className="text-[40px] leading-[1.05] md:text-7xl text-[#5e1526] font-['Playfair_Display',serif] font-medium tracking-tight">
+          {TEMPLATES.length} designs for <em className="font-normal">your</em> {wedding ? 'celebration' : eventLabel.toLowerCase()}.
+        </h1>
+        <div className="flex items-center gap-3 mt-6 text-[#b08a43]"><span className="h-px w-12 bg-current" /><span className="text-xs">◆</span><span className="h-px w-12 bg-current" /></div>
+        <p className="text-[#6d5a5f] text-lg md:text-2xl mt-5 max-w-3xl leading-relaxed font-light">
+          Tap any design to see it exactly as your guests will. We personalise every one with your names, photos, colours and song.
+        </p>
 
-      {/* Tier tabs */}
-      <div className="grid grid-cols-4 gap-1 md:gap-2 p-1.5 md:p-2 bg-white/[0.07] border border-white/10 rounded-2xl">
-        {TIERS.map(t => {
-          const Icon = TIER_ICONS[t.id];
-          const active = t.id === tier;
-          return (
-            <button
-              key={t.id}
-              onClick={() => { setTier(t.id); setShowBenefits(false); }}
-              className={`flex flex-col md:flex-row items-center justify-center gap-1 md:gap-3 py-2.5 md:py-4 rounded-xl text-xs md:text-lg font-semibold transition-all ${active ? 'bg-white shadow-sm text-[#7a1424]' : 'text-gray-400 hover:text-gray-200'}`}
-            >
-              <Icon size={20} />
-              <span className="flex flex-col md:flex-row items-center md:gap-2 leading-tight">
-                {t.label}
-                <span className={`text-[10px] md:text-sm font-bold px-1.5 md:px-2 py-0.5 rounded-full ${tierPrice(t.id) === 0 ? 'bg-emerald-100 text-emerald-700' : active ? 'bg-[#7a1424]/10 text-[#7a1424]' : 'bg-white/10 text-gray-300'}`}>
-                  {tierPrice(t.id) === 0 ? 'Free' : `₹${tierPrice(t.id)}`}
-                </span>
-              </span>
+        {/* Style chips */}
+        <div className="flex items-center gap-3 mt-10 md:mt-14">
+          <div className="flex gap-3 overflow-x-auto no-scrollbar flex-1 pb-1">
+            <button className={chip(style === 'all')} onClick={() => setStyle('all')}>All <span className="opacity-70 ml-1">{pool.filter(t => tier === 'all' || t.tier === tier).length}</span></button>
+            {DESIGN_STYLES.map(s => styleCount(s.id) > 0 && (
+              <button key={s.id} className={chip(style === s.id)} onClick={() => setStyle(s.id)}>{s.label} <span className="opacity-60 ml-1">{styleCount(s.id)}</span></button>
+            ))}
+          </div>
+          {searchOpen ? (
+            <input autoFocus value={search} onChange={e => setSearch(e.target.value)} onBlur={() => !search && setSearchOpen(false)} placeholder="Search designs"
+              className="w-40 md:w-56 rounded-full border border-[#eadde1] px-5 py-3 text-base outline-none focus:border-[#5e1526]" aria-label="Search designs" />
+          ) : (
+            <button onClick={() => setSearchOpen(true)} aria-label="Search designs" className="shrink-0 w-12 h-12 md:w-[70px] md:h-[70px] rounded-full border border-[#eadde1] bg-white flex items-center justify-center text-[#5e1526]">
+              <Search size={22} />
             </button>
-          );
-        })}
-      </div>
+          )}
+        </div>
 
-      {/* Tier details */}
-      <div className="border-b border-white/10 py-5">
-        <button onClick={() => setShowBenefits(v => !v)} className="w-full flex items-center justify-between text-left">
-          <span className="text-gray-200">{tierInfo.label} tier details</span>
-          <span className="flex items-center gap-3 text-gray-400">
-            <span className="hidden sm:inline">{showBenefits ? 'Hide details' : 'View details'}</span>
-            <span className={`w-9 h-9 rounded-full border border-white/20 flex items-center justify-center text-[#e0566a] transition-transform ${showBenefits ? 'rotate-45' : ''}`}>
-              <Plus size={18} />
-            </span>
-          </span>
-        </button>
-        <AnimatePresence initial={false}>
-          {showBenefits && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              className="overflow-hidden"
-            >
-              <div className="mt-4 bg-[#fdfbf7] rounded-3xl p-5 md:p-7 border border-white/10">
-                <h3 className="text-2xl md:text-3xl text-[#4a3237] font-['Playfair_Display',serif]">{tierInfo.label} {eventLabel} Templates</h3>
-                <ul className="grid sm:grid-cols-2 gap-x-8 gap-y-3 mt-5">
+        {/* Budget tabs */}
+        <div className="mt-5 grid grid-cols-5 gap-1 p-1.5 md:p-2 rounded-2xl border border-[#f0e4e7] bg-gradient-to-b from-white to-[#fbf5f6]">
+          {[{ id: 'all' as const, label: 'All', sub: 'Any budget' }, ...[...TIERS].reverse().map(t => ({ id: t.id, label: TIER_LABEL[t.id], sub: priceText(t.id) }))].map(t => {
+            const active = tier === t.id;
+            return (
+              <button key={t.id} onClick={() => { setTier(t.id); setShowBenefits(false); }}
+                className={`rounded-xl py-2.5 md:py-4 flex flex-col items-center transition-colors ${active ? 'bg-[#5e1526] text-white shadow' : 'text-[#2a1a1f] hover:bg-white'}`}>
+                <span className="font-['Playfair_Display',serif] text-[13px] md:text-2xl leading-tight">{t.label}</span>
+                <span className={`text-[10px] md:text-sm mt-0.5 ${active ? 'text-white/80' : 'text-[#7a6a6e]'}`}>{t.sub}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* What the chosen tier includes */}
+        {tierInfo && (
+          <div className="mt-3">
+            <button onClick={() => setShowBenefits(v => !v)} className="inline-flex items-center gap-2 text-sm md:text-base text-[#5e1526] font-medium">
+              <Plus size={16} className={`transition-transform ${showBenefits ? 'rotate-45' : ''}`} /> What {TIER_LABEL[tierInfo.id]} includes
+            </button>
+            <AnimatePresence initial={false}>
+              {showBenefits && (
+                <motion.ul initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}
+                  className="overflow-hidden grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-2.5 mt-3 bg-white border border-[#f0e4e7] rounded-2xl p-5">
                   {TIER_FEATURES.map(f => {
-                    const ok = tierIncludes(tier, f.from);
+                    const ok = tierIncludes(tierInfo.id, f.from);
+                    const label = f.label === 'Couple photos & parents' && !people.parents
+                      ? `${people.couple ? `${people.p1} & ${people.p2}` : people.p1} photos` : f.label;
                     return (
-                      <li key={f.label} className={`flex items-center gap-3 ${ok ? 'text-[#4a3237]' : 'text-gray-400'}`}>
-                        <span className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${ok ? 'bg-[#efe6dc] text-[#8a6a52]' : 'bg-gray-100 text-gray-400'}`}>
-                          {ok ? <Check size={15} /> : <X size={14} />}
-                        </span>
-                        {(() => {
-                          // Wording follows the occasion (no "couple" on a birthday).
-                          const label = f.label === 'Couple photos & parents' && !people.parents
-                            ? `${people.couple ? `${people.p1} & ${people.p2}` : people.p1} photos` : f.label;
-                          return ok ? label : `No ${label.charAt(0).toLowerCase()}${label.slice(1)}`;
-                        })()}
+                      <li key={f.label} className={`flex items-center gap-3 text-sm md:text-base ${ok ? 'text-[#3a2a2f]' : 'text-gray-400 line-through'}`}>
+                        <span className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${ok ? 'bg-[#f3e9dc] text-[#8a6a3a]' : 'bg-gray-100'}`}>{ok ? <Check size={13} /> : <X size={12} />}</span>
+                        {label}
                       </li>
                     );
                   })}
-                </ul>
-                <div className="border-t border-gray-200 mt-6 pt-4 flex items-center justify-center gap-2 text-xs md:text-sm text-gray-500">
-                  <ShieldCheck size={16} /> {tierPrice(tier) === 0 ? 'Free forever · No hidden fees' : 'Secure UPI payment · Pay only when you share · No hidden fees'}
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+                </motion.ul>
+              )}
+            </AnimatePresence>
+          </div>
+        )}
 
-      {/* Designs */}
-      <div className="flex items-center justify-between mt-8 mb-5">
-        <h2 className="text-xl md:text-2xl font-semibold text-white flex items-center gap-3">
-          {tierInfo.label} designs
-          <span className="text-sm font-medium bg-white/10 text-gray-300 px-2.5 py-1 rounded-lg">{designs.length}</span>
-        </h2>
-        <span className="hidden sm:inline text-gray-400">Choose a design to explore</span>
-      </div>
-
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-        {designs.map((t, i) => {
-          const selected = t.id === selectedId;
-          return (
-            <motion.button
-              key={t.id}
-              type="button"
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.05 }}
-              onClick={() => onSelect(t)}
-              className={`group text-left rounded-3xl p-3 md:p-5 transition-all hover:-translate-y-1 hover:shadow-lg ${selected ? 'ring-2 ring-offset-2' : ''}`}
-              style={{ background: t.accentSoft, ['--tw-ring-color' as any]: t.accent }}
-            >
-              <div className="relative">
-                <TemplateThumb t={t} p={people} />
-                {selected && (
-                  <span className="absolute top-2 right-2 w-8 h-8 rounded-full text-white flex items-center justify-center shadow" style={{ background: t.accent }}>
-                    <Check size={18} />
-                  </span>
-                )}
-              </div>
-              <div className="mt-3 px-1">
-                <p className="font-bold text-gray-800">{t.name}</p>
-                <p className="text-sm text-gray-500">{t.tagline}</p>
-              </div>
-              <span className="mt-2 mx-1 inline-flex items-center gap-1 text-sm font-bold" style={{ color: t.accentDark }}>
-                {selected ? 'Selected' : 'View demo'} <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
-              </span>
-            </motion.button>
-          );
-        })}
+        {/* Designs */}
+        {designs.length === 0 ? (
+          <p className="text-center text-[#7a6a6e] py-20 text-lg">No designs match. <button className="underline text-[#5e1526]" onClick={() => { setStyle('all'); setTier('all'); setSearch(''); }}>Show all</button></p>
+        ) : (
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 md:gap-x-8 gap-y-8 md:gap-y-12 mt-8 md:mt-10">
+            {designs.map((t, i) => {
+              const selected = t.id === selectedId;
+              return (
+                <motion.button key={t.id} type="button" onClick={() => onSelect(t)}
+                  initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 8) * 0.04 }}
+                  className="group text-left focus:outline-none">
+                  <div className={`relative rounded-[26px] transition-transform duration-300 group-hover:-translate-y-1.5 ${selected ? 'ring-2 ring-[#5e1526] ring-offset-4' : ''}`}>
+                    <DesignCover t={t} p={people} occasion={eventLabel} />
+                    <div className="absolute top-2.5 left-2.5 right-2.5 md:top-3 md:left-3 flex flex-wrap items-start gap-1.5">
+                      {t.topPick && <span className="inline-flex items-center gap-1.5 bg-white/95 rounded-full px-2 md:px-3 py-1 md:py-1.5 text-[10px] md:text-sm font-medium text-[#2a1a1f] shadow-sm"><Star size={12} className="fill-[#b08a43] text-[#b08a43]" /> Top pick</span>}
+                      {t.tier === 'luxury' && <span className="bg-[#5e1526] text-white rounded-full px-2 md:px-3 py-1 md:py-1.5 text-[10px] md:text-sm font-medium shadow-sm">Signature</span>}
+                    </div>
+                    {selected && <span className="absolute top-3 right-3 w-8 h-8 rounded-full bg-[#5e1526] text-white flex items-center justify-center shadow"><Check size={18} /></span>}
+                  </div>
+                  <p className="mt-4 text-lg md:text-2xl text-[#5e1526] font-['Playfair_Display',serif] leading-tight">{t.name}</p>
+                  <p className="text-sm md:text-base text-[#6d5a5f] mt-1">
+                    {DESIGN_STYLES.find(s => s.id === t.style)?.label || 'Classic'}{' · '}
+                    <span className="font-medium text-[#2a1a1f]">{priceText(t.tier)}</span>
+                  </p>
+                </motion.button>
+              );
+            })}
+          </div>
+        )}
       </div>
     </div>
   );
