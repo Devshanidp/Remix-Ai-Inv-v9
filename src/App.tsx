@@ -8,6 +8,8 @@ import { peopleFor, displayNames } from './people';
 import { EVENT_TYPES } from './templates';
 import { EventHome, PaymentModal, TemplatePicker } from './TemplateGallery';
 import { GrandEntrance, InvitationCard } from './GrandEntrance';
+import { fromEventData } from './nikah/nikahData';
+const NikahTemplate = React.lazy(() => import('./nikah/NikahTemplate'));
 
 type MessageType = 'text' | 'options' | 'input' | 'upload' | 'preview_btn' | 'upload_audio';
 
@@ -529,7 +531,12 @@ const BLANK_EVENT = {
   memoriesPhotos: [] as string[],
   musicUrl: '',
   musicName: '',
-  templateId: ''
+  templateId: '',
+  // Optional extras used by the Cloud Nikah design (hidden when empty).
+  brideHouse: '',
+  groomHouse: '',
+  brideGrandparents: '',
+  sharingHappiness: ''
 };
 
 export default function App() {
@@ -1676,6 +1683,24 @@ export default function App() {
             )}
 
             {/* Generated Website Content */}
+            {activeTemplate.layout === 'cloud-nikah' ? (
+              <div className="flex-1 overflow-y-auto">
+                <React.Suspense fallback={null}>
+                  <NikahTemplate
+                    data={fromEventData(eventData, activeTemplate.image)}
+                    showRsvp={has('rsvp')}
+                    showWishes={has('rsvp')}
+                    showCountdown={has('countdown')}
+                    showMusic={has('music')}
+                    soundTop={isViewMode ? 0 : 64}
+                    onRsvp={inviteId ? async r => {
+                      await addDoc(collection(db, 'invitations', inviteId, 'rsvps'), { ...r, dietary: '', timestamp: Date.now() });
+                    } : undefined}
+                    wishesPath={inviteId ? ['invitations', inviteId, 'wishes'] : undefined}
+                  />
+                </React.Suspense>
+              </div>
+            ) : (
             <div className="flex-1 overflow-y-auto bg-gray-50">
               <div className="max-w-4xl mx-auto bg-white min-h-full shadow-sm pb-20 relative">
                 
@@ -2151,8 +2176,10 @@ export default function App() {
               </div>
             </div>
 
+            )}
+
             {/* Floating Map Button */}
-            {eventData.location ? (
+            {eventData.location && activeTemplate.layout !== 'cloud-nikah' ? (
               <div className={`absolute right-6 z-40 flex flex-col gap-3 ${!isViewMode ? 'bottom-28' : 'bottom-6'}`}>
                 {eventData.location && (
                   <button

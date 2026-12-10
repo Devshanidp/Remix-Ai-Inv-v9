@@ -1,26 +1,35 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { addDoc, collection, limit, onSnapshot, orderBy, query, serverTimestamp, Timestamp } from 'firebase/firestore';
 import { db } from '../firebase';
-import { config as C } from './config';
+import { fromConfig, type NikahData } from './nikahData';
 import './nikah.css';
 
-const BISMILLAH = '﷽';
-const DUA = 'بَارَكَ اللَّهُ لَكُمَا وَبَارَكَ عَلَيْكُمَا وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ';
-const noDr = (n: string) => n.replace(/^Dr\.?\s*/i, '').toUpperCase();
-const pad = (n: number) => String(n).padStart(2, '0');
+// "Cloud Nikah" template (id: cloud-nikah). All content comes from `data`; empty optional fields are hidden.
 
-const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${C.venueName} ${C.venuePlace}`)}`;
-const calendarUrl = 'https://calendar.google.com/calendar/render?' + new URLSearchParams({
-  action: 'TEMPLATE',
-  text: C.calendar.title,
-  dates: `${C.calendar.start}/${C.calendar.end}`,
-  location: `${C.venueName}, ${C.venuePlace}`,
-  details: C.nikahTime,
-}).toString();
+export type RsvpEntry = { name: string; attending: 'yes' | 'no'; guests: number };
+export interface NikahProps {
+  data?: NikahData;
+  showRsvp?: boolean;
+  showWishes?: boolean;
+  showCountdown?: boolean;
+  showMusic?: boolean;
+  // Saves an RSVP; throw to show the error message. Missing = preview (nothing saved).
+  onRsvp?: (r: RsvpEntry) => Promise<void>;
+  // Firestore path of the wishes collection, e.g. ['invitations', id, 'wishes']. Missing = local demo.
+  wishesPath?: string[];
+  // Extra space above the floating sound button (e.g. under the app's preview header).
+  soundTop?: number;
+}
+
+// Spelled out (not the U+FDFD ligature, whose Amiri glyph overflows its box on narrow screens).
+const BISMILLAH = 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ';
+const DUA = 'بَارَكَ اللَّهُ لَكُمَا وَبَارَكَ عَلَيْكُمَا وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ';
+const pad = (n: number) => String(n).padStart(2, '0');
+const TZ = { timeZone: 'Asia/Kolkata' } as const;
 
 const Rule = () => <hr className="nk-rule" />;
-const Label = ({ children, className = '' }: { children: React.ReactNode; className?: string }) =>
-  <p className={`nk-cap ${className}`} style={{ color: 'var(--soft)' }}>{children}</p>;
+const Label = ({ children }: { children: React.ReactNode }) =>
+  <p className="nk-cap" style={{ color: 'var(--soft)' }}>{children}</p>;
 const Heading = ({ a, b }: { a: string; b: string }) => (
   <h2 style={{ fontSize: 38, fontWeight: 300, color: 'var(--navy)', lineHeight: 1.15, marginTop: 10 }}>
     {a} <span className="nk-with">{b}</span>
@@ -58,8 +67,8 @@ const Petals = () => {
 };
 
 /* ---------- Countdown ---------- */
-const Countdown = () => {
-  const target = new Date(C.eventDateISO).getTime();
+const Countdown = ({ iso }: { iso: string }) => {
+  const target = new Date(iso).getTime();
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
     if (Date.now() >= target) return;
@@ -87,7 +96,7 @@ const Countdown = () => {
 };
 
 /* ---------- RSVP ---------- */
-const Rsvp = () => {
+const Rsvp = ({ d, onRsvp }: { d: NikahData; onRsvp?: NikahProps['onRsvp'] }) => {
   const [name, setName] = useState('');
   const [attending, setAttending] = useState<'yes' | 'no'>('yes');
   const [guests, setGuests] = useState(1);
@@ -99,13 +108,11 @@ const Rsvp = () => {
     if (hp) { setState('done'); return; }
     setState('sending');
     try {
-      if (C.SHEETS_URL) {
-        await fetch(C.SHEETS_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' },
-          body: JSON.stringify({ name: name.trim(), attending, guests: attending === 'yes' ? guests : 0 }) });
-      }
+      await onRsvp?.({ name: name.trim().slice(0, 60), attending, guests: attending === 'yes' ? guests : 0 });
       setState('done');
     } catch { setState('error'); }
   };
+  const summary = [d.dayText, [d.venueName, d.venuePlace].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
   return (
     <section className="px-6 py-14 text-center">
       <Label>Will you join us</Label>
@@ -119,7 +126,7 @@ const Rsvp = () => {
             <p className="italic" style={{ fontSize: 19, color: 'var(--soft)' }}>
               {attending === 'yes' ? 'We look forward to celebrating with you, Insha Allah.' : 'We will miss you and keep you in our prayers.'}
             </p>
-            {!C.SHEETS_URL && <p className="mt-4 text-xs" style={{ color: 'var(--soft)' }}>Preview only: add your Google Sheet link in config.</p>}
+            {!onRsvp && <p className="mt-4 text-xs" style={{ color: 'var(--soft)' }}>Preview only: replies are saved once the invitation is shared.</p>}
           </div>
         ) : (
           <form onSubmit={submit} className="space-y-7">
@@ -148,7 +155,7 @@ const Rsvp = () => {
                   onChange={e => setGuests(Math.min(20, Math.max(1, Number(e.target.value) || 1)))} />
               </div>
             )}
-            <p className="italic text-center" style={{ color: 'var(--soft)', fontSize: 17 }}>{C.dayText} · {C.venueName}, {C.venuePlace}</p>
+            {summary && <p className="italic text-center" style={{ color: 'var(--soft)', fontSize: 17 }}>{summary}</p>}
             {state === 'error' && <p className="text-center text-sm" style={{ color: '#a33' }}>Could not send. Please check your connection and try again.</p>}
             <div className="text-center">
               <button type="submit" className="nk-btn nk-btn-navy" disabled={state === 'sending'}>{state === 'sending' ? 'Sending' : 'Confirm RSVP'}</button>
@@ -161,25 +168,26 @@ const Rsvp = () => {
 };
 
 /* ---------- Du'a with one-line auto-fit ---------- */
-const Dua = () => {
+const Dua = ({ d }: { d: NikahData }) => {
   const ref = useRef<HTMLParagraphElement>(null);
   useLayoutEffect(() => {
+    let alive = true;
     const fit = () => {
-      const el = ref.current; if (!el) return;
+      const el = ref.current; if (!el || !alive) return;
       let s = 28; el.style.fontSize = s + 'px';
       while (el.scrollWidth > el.clientWidth && s > 12) { s -= .5; el.style.fontSize = s + 'px'; }
     };
     fit();
     document.fonts?.ready.then(fit);
     window.addEventListener('resize', fit);
-    return () => window.removeEventListener('resize', fit);
+    return () => { alive = false; window.removeEventListener('resize', fit); };
   }, []);
   return (
     <section className="nk-navy px-6 py-16 text-center">
       <p className="nk-cap" style={{ color: 'var(--gold)' }}>With love</p>
       <p className="italic mt-2" style={{ fontSize: 20, opacity: .85 }}>Blessings from family and friends</p>
       <h2 style={{ fontSize: 36, fontWeight: 300, marginTop: 14 }}>Barakallahu Lakuma</h2>
-      <p className="nk-cap mt-2" style={{ color: 'var(--gold)' }}>{C.brideShort} &amp; {C.groomShort}</p>
+      <p className="nk-cap mt-2" style={{ color: 'var(--gold)' }}>{d.brideShort} &amp; {d.groomShort}</p>
       <Rule />
       <p ref={ref} dir="rtl" lang="ar" className="nk-ar" style={{ whiteSpace: 'nowrap', overflow: 'hidden', color: 'var(--gold)', lineHeight: 1.8 }}>{DUA}</p>
       <p className="italic mt-4" style={{ fontSize: 19, opacity: .9 }}>May Allah bless you both, shower His blessings upon you, and unite you together in goodness.</p>
@@ -191,28 +199,31 @@ const Dua = () => {
 /* ---------- Wishes wall ---------- */
 type Wish = { id: string; name: string; text: string; createdAt: Date | null };
 const initials = (n: string) => { const w = n.trim().split(/\s+/); return ((w[0]?.[0] || '') + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase(); };
-const fmt = (d: Date | null) => d ? d.toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).replace(/,(?=[^,]*$)/, ',').toUpperCase() : 'JUST NOW';
+const fmt = (d: Date | null) => d ? d.toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).toUpperCase() : 'JUST NOW';
 
-const Wishes = () => {
+const Wishes = ({ path }: { path?: string[] }) => {
   const [wishes, setWishes] = useState<Wish[]>([]);
-  const [live, setLive] = useState(C.FIREBASE_WISHES);
+  const [live, setLive] = useState(!!path);
   const [name, setName] = useState(''); const [text, setText] = useState(''); const [hp, setHp] = useState('');
   const [sending, setSending] = useState(false); const [err, setErr] = useState('');
+  const key = path?.join('/');
   useEffect(() => {
-    if (!C.FIREBASE_WISHES) return;
-    const q = query(collection(db, C.wishesCollection), orderBy('createdAt', 'desc'), limit(60));
+    if (!path) { setLive(false); return; }
+    setLive(true);
+    const q = query(collection(db, path[0], ...path.slice(1)), orderBy('createdAt', 'desc'), limit(60));
     return onSnapshot(q, snap => setWishes(snap.docs.map(d => {
       const v = d.data(); return { id: d.id, name: String(v.name || ''), text: String(v.text || ''), createdAt: v.createdAt instanceof Timestamp ? v.createdAt.toDate() : null };
     })), () => setLive(false));
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
     const n = name.trim().slice(0, 60), t = text.trim().slice(0, 500);
     if (!n || !t || hp) return;
     setSending(true); setErr('');
     try {
-      if (live) await addDoc(collection(db, C.wishesCollection), { name: n, text: t, createdAt: serverTimestamp() });
-      else setWishes(w => [{ id: String(Date.now()), name: n, text: t, createdAt: new Date() }, ...w]);
+      if (live && path) await addDoc(collection(db, path[0], ...path.slice(1)), { name: n, text: t, createdAt: serverTimestamp() });
+      else setWishes(w => [{ id: String(Date.now()), name: n, text: t, createdAt: new Date() }, ...w].slice(0, 60));
       setText('');
     } catch { setErr('Could not send your wish. Please try again.'); }
     setSending(false);
@@ -230,7 +241,7 @@ const Wishes = () => {
           <textarea id="nk-wt" className="nk-input mt-1" rows={3} maxLength={500} required value={text} onChange={e => setText(e.target.value)} style={{ resize: 'vertical' }} /></div>
         {err && <p className="text-sm" style={{ color: '#a33' }}>{err}</p>}
         <div className="text-center"><button className="nk-btn nk-btn-navy" disabled={sending}>{sending ? 'Sending' : 'Send your wish'}</button></div>
-        {!live && <p className="text-xs text-center" style={{ color: 'var(--soft)' }}>Demo mode: wishes stay on this device only.</p>}
+        {!live && <p className="text-xs text-center" style={{ color: 'var(--soft)' }}>Preview: wishes stay on this device until the invitation is shared.</p>}
       </form>
       <p className="nk-cap mt-10" style={{ color: 'var(--gold-d)' }}>
         {count === 0 ? 'Be the first to send a blessing' : `${count} ${count === 1 ? 'blessing' : 'blessings'} received`}
@@ -261,15 +272,22 @@ const SpeakerIcon = ({ on }: { on: boolean }) => (
 const Clock = () => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" strokeWidth="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>;
 const Pin = () => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" strokeWidth="1.6" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></svg>;
 
+const Name = ({ title, name }: { title: string; name: string }) => (<>
+  {title && <p className="nk-cap" style={{ color: 'var(--gold-d)', fontSize: 10 }}>{title}</p>}
+  <p style={{ fontSize: 30, fontWeight: 400, letterSpacing: '.14em', color: 'var(--navy)', textTransform: 'uppercase' }}>{name}</p>
+</>);
+
 /* ---------- Page ---------- */
-export default function NikahTemplate() {
+export default function NikahTemplate({ data, showRsvp = true, showWishes = true, showCountdown = true, showMusic = true, onRsvp, wishesPath, soundTop = 0 }: NikahProps) {
+  const d = data || fromConfig();
   const [gate, setGate] = useState<'shown' | 'fading' | 'gone'>('shown');
   const [musicOn, setMusicOn] = useState(false);
   const audio = useRef<HTMLAudioElement>(null);
   const wasPlaying = useRef(false);
+  const song = showMusic ? d.song : '';
+  const date = d.eventDateISO ? new Date(d.eventDateISO) : null;
 
   useEffect(() => {
-    document.title = C.calendar.title;
     document.body.style.overflow = gate === 'gone' ? '' : 'hidden';
     return () => { document.body.style.overflow = ''; };
   }, [gate]);
@@ -289,54 +307,67 @@ export default function NikahTemplate() {
     a.volume = .7;
     a.play().then(() => setMusicOn(true)).catch(() => setMusicOn(false));
   };
-  const open = () => { play(); setGate('fading'); setTimeout(() => setGate('gone'), 950); };
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const open = () => { play(); setGate('fading'); timer.current = setTimeout(() => setGate('gone'), 950); };
   const toggle = () => { const a = audio.current; if (!a) return; if (a.paused) play(); else { a.pause(); setMusicOn(false); } };
+
+  const grid = date ? [
+    [date.toLocaleDateString('en-GB', { ...TZ, day: '2-digit' }), 'Date'],
+    [date.toLocaleDateString('en-GB', { ...TZ, month: 'short' }).toUpperCase(), 'Month'],
+    [date.toLocaleDateString('en-GB', { ...TZ, year: 'numeric' }), 'Year'],
+    [date.toLocaleTimeString('en-US', { ...TZ, hour: 'numeric', minute: '2-digit' }), 'Nikah'],
+  ] : [];
+  const weekday = date ? date.toLocaleDateString('en-GB', { ...TZ, weekday: 'long' }) : '';
+  const shortDate = d.dayText.split('·').pop()!.trim();
+  const families = [
+    { n: d.brideFull, t: d.brideTitle, rel: 'Daughter of', p: d.brideParents, h: d.brideHouse, g: d.brideGrandparents },
+    { n: d.groomFull, t: d.groomTitle, rel: 'Son of', p: d.groomParents, h: d.groomHouse, g: '' },
+  ].filter(f => f.p || f.h || f.g);
 
   return (
     <div className="nk">
-      <audio ref={audio} src={C.assets.song} loop preload="auto" />
+      {song && <audio ref={audio} src={song} loop preload="auto" />}
       <Petals />
 
       {gate !== 'gone' && (
-        <div className={`nk-gate ${gate === 'fading' ? 'out' : ''}`} style={{ backgroundImage: `url(${C.assets.gateBg})`, backgroundPosition: '50% 30%' }}>
+        <div className={`nk-gate ${gate === 'fading' ? 'out' : ''}`} style={d.coverImage ? { backgroundImage: `url(${d.coverImage})`, backgroundPosition: '50% 30%' } : undefined}>
           <div className="nk-gate-shade" />
           <div className="nk-gate-frame" />
           <div className="nk-gate-inner">
             <div>
-              <p className="nk-ar" style={{ fontSize: 44, color: 'var(--gold)', lineHeight: 1.3 }}>{BISMILLAH}</p>
+              <p dir="rtl" lang="ar" className="nk-ar" style={{ fontSize: 30, color: 'var(--gold)', lineHeight: 1.6, whiteSpace: 'nowrap' }}>{BISMILLAH}</p>
               <p className="nk-cap mt-3" style={{ color: 'var(--navy)', letterSpacing: '.34em' }}>Wedding Invitation</p>
             </div>
             <div>
-              <p className="nk-big">{C.brideShort}</p>
+              <p className="nk-big">{d.brideShort}</p>
               <p className="nk-with" style={{ fontSize: 26 }}>with</p>
-              <p className="nk-big">{C.groomShort}</p>
+              <p className="nk-big">{d.groomShort}</p>
               <Rule />
-              <p style={{ fontStyle: 'italic', fontWeight: 600, fontSize: 19, color: 'var(--navy)' }}>{C.dayText}</p>
+              {d.dayText && <p style={{ fontStyle: 'italic', fontWeight: 600, fontSize: 19, color: 'var(--navy)' }}>{d.dayText}</p>}
               <button type="button" onClick={open} className="nk-btn nk-btn-navy mt-6" style={{ minWidth: 216 }}>Open Invitation</button>
             </div>
           </div>
         </div>
       )}
 
-      {gate === 'gone' && (
-        <button type="button" className="nk-sound" onClick={toggle} aria-pressed={musicOn} aria-label={musicOn ? 'Mute music' : 'Play music'}>
+      {gate === 'gone' && song && (
+        <button type="button" className="nk-sound" style={{ top: `calc(${14 + soundTop}px + env(safe-area-inset-top))` }} onClick={toggle} aria-pressed={musicOn} aria-label={musicOn ? 'Mute music' : 'Play music'}>
           <SpeakerIcon on={musicOn} />
         </button>
       )}
 
       <main className="nk-page">
         {/* Hero */}
-        <section className="nk-hero">
-          <video autoPlay muted loop playsInline poster={C.assets.heroPoster} src={C.assets.heroVideo} />
+        <section className="nk-hero" style={!d.heroVideo && d.heroPoster ? { background: `url(${d.heroPoster}) 50% 30% / cover` } : undefined}>
+          {d.heroVideo && <video autoPlay muted loop playsInline preload="metadata" poster={d.heroPoster || undefined} src={d.heroVideo} />}
           <div className="nk-hero-fade" />
           <div className="absolute inset-x-0 bottom-0 px-6 pb-10 text-center">
-            <p className="nk-cap" style={{ color: 'var(--soft)', fontSize: 11 }}>The wedding of</p>
-            <p className="nk-cap mt-5" style={{ color: 'var(--gold-d)', fontSize: 10 }}>Dr.</p>
-            <p style={{ fontSize: 30, fontWeight: 400, letterSpacing: '.14em', color: 'var(--navy)' }}>{noDr(C.brideFull)}</p>
+            <p className="nk-cap mb-5" style={{ color: 'var(--soft)', fontSize: 11 }}>The wedding of</p>
+            <Name title={d.brideTitle} name={d.brideFull} />
             <p className="nk-with" style={{ fontSize: 24 }}>with</p>
-            <p className="nk-cap" style={{ color: 'var(--gold-d)', fontSize: 10 }}>Dr.</p>
-            <p style={{ fontSize: 30, fontWeight: 400, letterSpacing: '.14em', color: 'var(--navy)' }}>{noDr(C.groomFull)}</p>
-            <p className="nk-cap mt-4" style={{ color: 'var(--ink)', fontSize: 11 }}>{C.dayText}</p>
+            <Name title={d.groomTitle} name={d.groomFull} />
+            {d.dayText && <p className="nk-cap mt-4" style={{ color: 'var(--ink)', fontSize: 11 }}>{d.dayText}</p>}
             <button type="button" aria-label="Scroll down" className="nk-nudge mt-6 mx-auto flex items-center justify-center"
               onClick={() => document.getElementById('nk-verse')?.scrollIntoView({ behavior: 'smooth' })}
               style={{ width: 44, height: 44, borderRadius: '50%', background: '#fff', border: 0, boxShadow: '0 6px 18px rgba(31,51,88,.18)', color: 'var(--navy)', fontSize: 18 }}>↓</button>
@@ -345,41 +376,47 @@ export default function NikahTemplate() {
 
         {/* Verse */}
         <section id="nk-verse" className="nk-navy px-6 py-16 text-center">
-          <p className="nk-ar" style={{ fontSize: 40, color: 'var(--gold)' }}>{BISMILLAH}</p>
-          <p className="nk-cap mt-2" style={{ opacity: .8 }}>Wedding · 2026</p>
+          <p dir="rtl" lang="ar" className="nk-ar" style={{ fontSize: 28, color: 'var(--gold)', lineHeight: 1.6 }}>{BISMILLAH}</p>
+          {grid.length > 0 && <p className="nk-cap mt-2" style={{ opacity: .8 }}>Wedding · {grid[2][0]}</p>}
           <blockquote className="text-left mt-8 pl-4" style={{ borderLeft: '1px solid var(--gold)', fontStyle: 'italic', fontSize: 21, lineHeight: 1.5 }}>
             "And among His signs is that He created for you mates from among yourselves, that you may dwell in tranquillity with them, and He has put love and mercy between your hearts."
-            <footer className="nk-cap not-italic mt-3" style={{ fontSize: 10.5, color: 'var(--gold)', fontStyle: 'normal' }}>Qur'an · Ar-Rum 30:21</footer>
+            <footer className="nk-cap mt-3" style={{ fontSize: 10.5, color: 'var(--gold)', fontStyle: 'normal' }}>Qur'an · Ar-Rum 30:21</footer>
           </blockquote>
-          <div className="nk-grid mt-10">
-            {[['24', 'Date'], ['DEC', 'Month'], ['2026', 'Year'], ['11:30 AM', 'Nikah']].map(([v, l]) => (
-              <div key={l}><div style={{ fontSize: v.length > 4 ? 19 : 26, fontWeight: 300 }}>{v}</div><div className="nk-cap mt-1" style={{ fontSize: 9.5, opacity: .75 }}>{l}</div></div>
-            ))}
-          </div>
-          <p className="nk-cap mt-8" style={{ fontSize: 10.5, opacity: .8 }}>Thursday · By the grace of the Almighty</p>
+          {grid.length > 0 && <>
+            <div className="nk-grid mt-10">
+              {grid.map(([v, l]) => (
+                <div key={l}><div style={{ fontSize: v.length > 4 ? 19 : 26, fontWeight: 300 }}>{v}</div><div className="nk-cap mt-1" style={{ fontSize: 9.5, opacity: .75 }}>{l}</div></div>
+              ))}
+            </div>
+            <p className="nk-cap mt-8" style={{ fontSize: 10.5, opacity: .8 }}>{weekday} · By the grace of the Almighty</p>
+          </>}
         </section>
 
         {/* Marquee */}
-        <div className="nk-marquee" aria-hidden="true">
-          {[0, 1].map(k => (
-            <div key={k} className="nk-marquee-track">
-              {[...C.marqueeItems, ...C.marqueeItems].map((m, i) => (
-                <span key={i} className="italic" style={{ fontSize: 20, padding: '0 18px' }}>{m}<span style={{ color: 'var(--gold)', marginLeft: 36 }}>✦</span></span>
-              ))}
-            </div>
-          ))}
-        </div>
+        {d.marqueeItems.length > 0 && (
+          <div className="nk-marquee" aria-hidden="true">
+            {[0, 1].map(k => (
+              <div key={k} className="nk-marquee-track">
+                {[...d.marqueeItems, ...d.marqueeItems].map((m, i) => (
+                  <span key={i} className="italic" style={{ fontSize: 20, padding: '0 18px' }}>{m}<span style={{ color: 'var(--gold)', marginLeft: 36 }}>✦</span></span>
+                ))}
+              </div>
+            ))}
+          </div>
+        )}
 
-        <Countdown />
+        {showCountdown && d.eventDateISO && <Countdown iso={d.eventDateISO} />}
 
         {/* Celebration */}
-        <section className="px-7 pb-10 text-center">
+        <section className="px-7 py-10 text-center">
           <Label>The celebration</Label>
           <Heading a="One day," b="one joy shared" />
           <Rule />
           <p style={{ fontSize: 20, lineHeight: 1.6 }}>
-            We, {C.brideParents}, {C.brideHouse}, cordially invite you to join us for the wedding ceremony of our beloved daughter{' '}
-            <strong style={{ color: 'var(--navy)' }}>{C.brideFull}</strong> with <strong style={{ color: 'var(--navy)' }}>{C.groomFull}</strong>, son of {C.groomParents}, {C.groomHouse}.
+            {d.brideParents ? <>We, {d.brideParents}{d.brideHouse && `, ${d.brideHouse}`}, cordially invite you to join us for the wedding ceremony of our beloved daughter </>
+              : <>You are cordially invited to the wedding ceremony of </>}
+            <strong style={{ color: 'var(--navy)' }}>{d.brideFull}</strong> with <strong style={{ color: 'var(--navy)' }}>{d.groomFull}</strong>
+            {d.groomParents ? <>, son of {d.groomParents}{d.groomHouse && `, ${d.groomHouse}`}.</> : '.'}
           </p>
         </section>
 
@@ -387,58 +424,64 @@ export default function NikahTemplate() {
         <section className="px-6 pb-6">
           <div className="nk-card p-6 text-center">
             <p style={{ fontSize: 64, fontWeight: 300, color: 'var(--cloud)', lineHeight: 1 }}>01</p>
-            <p className="italic" style={{ color: 'var(--soft)', fontSize: 18 }}>{C.dayText}</p>
+            {d.dayText && <p className="italic" style={{ color: 'var(--soft)', fontSize: 18 }}>{d.dayText}</p>}
             <h3 className="nk-cap mt-2" style={{ color: 'var(--navy)', fontSize: 15 }}>Wedding Ceremony</h3>
             <div className="mt-6 space-y-3 text-left">
-              {[{ icon: <Clock />, l: 'Time', v: C.timeRange, s: C.nikahTime }, { icon: <Pin />, l: 'Venue', v: C.venueName, s: C.venuePlace }].map(t => (
+              {[{ icon: <Clock />, l: 'Time', v: d.timeRange, s: d.mainTime }, { icon: <Pin />, l: 'Venue', v: d.venueName, s: d.venuePlace }].filter(t => t.v).map(t => (
                 <div key={t.l} className="flex gap-4 items-start rounded-2xl p-4" style={{ background: 'var(--mist)' }}>
                   {t.icon}
                   <div><p className="nk-cap" style={{ fontSize: 10.5, color: 'var(--soft)' }}>{t.l}</p>
                     <p style={{ fontSize: 19, color: 'var(--navy)', fontWeight: 500 }}>{t.v}</p>
-                    <p className="italic" style={{ color: 'var(--soft)', fontSize: 17 }}>{t.s}</p></div>
+                    {t.s && <p className="italic" style={{ color: 'var(--soft)', fontSize: 17 }}>{t.s}</p>}</div>
                 </div>
               ))}
             </div>
             <div className="flex flex-col items-center gap-3 mt-6">
-              <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="nk-btn nk-btn-navy" style={{ minWidth: 230 }}>Venue Location</a>
-              <a href={calendarUrl} target="_blank" rel="noopener noreferrer" className="nk-btn nk-btn-out" style={{ minWidth: 230 }}>Add to Calendar</a>
+              {d.mapsUrl && <a href={d.mapsUrl} target="_blank" rel="noopener noreferrer" className="nk-btn nk-btn-navy" style={{ minWidth: 230 }}>Venue Location</a>}
+              {d.calendarUrl && <a href={d.calendarUrl} target="_blank" rel="noopener noreferrer" className="nk-btn nk-btn-out" style={{ minWidth: 230 }}>Add to Calendar</a>}
             </div>
           </div>
         </section>
 
-        <Rsvp />
+        {showRsvp && <Rsvp d={d} onRsvp={onRsvp} />}
 
         {/* Families */}
-        <section className="px-6 py-14 text-center">
-          <Label>Two families, one bond</Label>
-          <p className="italic mt-2" style={{ fontSize: 22, color: 'var(--navy)' }}>With the blessings of our families</p>
-          {[{ n: C.brideFull, rel: 'Daughter of', p: C.brideParents, h: C.brideHouse, g: C.brideGrandparents }, { n: C.groomFull, rel: 'Son of', p: C.groomParents, h: C.groomHouse, g: '' }].map((f, i) => (
-            <div key={i} className="nk-card p-6 mt-6">
-              <p className="nk-cap" style={{ color: 'var(--navy)', fontSize: 14 }}>{f.n}</p>
-              <Rule />
-              <p className="nk-cap" style={{ fontSize: 10, color: 'var(--gold-d)' }}>{f.rel}</p>
-              <p style={{ fontSize: 20, marginTop: 6 }}>{f.p}</p>
-              <p className="italic" style={{ color: 'var(--soft)', fontSize: 17 }}>{f.h}</p>
-              {f.g && <p className="italic mt-2" style={{ color: 'var(--soft)', fontSize: 16 }}>{f.g}</p>}
-            </div>
-          ))}
-          <p className="nk-cap mt-10" style={{ color: 'var(--gold-d)' }}>Sharing the happiness</p>
-          <p style={{ fontSize: 22, color: 'var(--navy)', marginTop: 6 }}>{C.sharingHappiness}</p>
-        </section>
+        {(families.length > 0 || d.sharingHappiness) && (
+          <section className="px-6 py-14 text-center">
+            <Label>Two families, one bond</Label>
+            <p className="italic mt-2" style={{ fontSize: 22, color: 'var(--navy)' }}>With the blessings of our families</p>
+            {families.map((f, i) => (
+              <div key={i} className="nk-card p-6 mt-6">
+                <p className="nk-cap" style={{ color: 'var(--navy)', fontSize: 14 }}>{f.t && `${f.t} `}{f.n}</p>
+                <Rule />
+                {f.p && <><p className="nk-cap" style={{ fontSize: 10, color: 'var(--gold-d)' }}>{f.rel}</p>
+                  <p style={{ fontSize: 20, marginTop: 6 }}>{f.p}</p></>}
+                {f.h && <p className="italic" style={{ color: 'var(--soft)', fontSize: 17 }}>{f.h}</p>}
+                {f.g && <p className="italic mt-2" style={{ color: 'var(--soft)', fontSize: 16 }}>{f.g}</p>}
+              </div>
+            ))}
+            {d.sharingHappiness && <>
+              <p className="nk-cap mt-10" style={{ color: 'var(--gold-d)' }}>Sharing the happiness</p>
+              <p style={{ fontSize: 22, color: 'var(--navy)', marginTop: 6 }}>{d.sharingHappiness}</p>
+            </>}
+          </section>
+        )}
 
-        <Dua />
-        <Wishes />
+        <Dua d={d} />
+        {showWishes && <Wishes path={wishesPath} />}
 
         {/* Footer */}
         <footer className="nk-navy px-6 py-14 text-center" style={{ paddingBottom: 'calc(56px + env(safe-area-inset-bottom))' }}>
           <p className="nk-cap" style={{ color: 'var(--gold)' }}>With love &amp; blessings</p>
-          <p className="nk-cap mt-3" style={{ fontSize: 20, letterSpacing: '.24em' }}>{C.brideShort} &amp; {C.groomShort}</p>
+          <p className="nk-cap mt-3" style={{ fontSize: 20, letterSpacing: '.24em' }}>{d.brideShort} &amp; {d.groomShort}</p>
           <Rule />
-          <p className="nk-cap" style={{ fontSize: 10, opacity: .7 }}>Sharing the happiness</p>
-          <p style={{ fontSize: 19, marginTop: 4 }}>{C.sharingHappiness}</p>
+          {d.sharingHappiness && <>
+            <p className="nk-cap" style={{ fontSize: 10, opacity: .7 }}>Sharing the happiness</p>
+            <p style={{ fontSize: 19, marginTop: 4 }}>{d.sharingHappiness}</p>
+          </>}
           <p className="italic mt-4" style={{ fontSize: 22, color: 'var(--gold)' }}>Insha Allah</p>
-          <p className="nk-cap mt-4" style={{ fontSize: 10.5, opacity: .8 }}>{C.dayText.split('·').pop()!.trim()} • {C.venuePlace}</p>
-          <p className="mt-8" style={{ fontSize: 13, opacity: .5 }}>{C.credit}</p>
+          {(shortDate || d.venuePlace || d.venueName) && <p className="nk-cap mt-4" style={{ fontSize: 10.5, opacity: .8 }}>{[shortDate, d.venuePlace || d.venueName].filter(Boolean).join(' • ')}</p>}
+          <p className="mt-8" style={{ fontSize: 13, opacity: .5 }}>{d.credit}</p>
         </footer>
       </main>
     </div>

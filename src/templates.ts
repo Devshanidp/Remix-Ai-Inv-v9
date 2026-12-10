@@ -20,6 +20,8 @@ export interface InviteTemplate {
   entrance?: 'curtain';
   // Colours for card / curtain designs.
   scene?: { from: string; to: string; petal: string; rose: string };
+  // A design with its own full page component instead of the shared layout.
+  layout?: 'cloud-nikah';
 }
 
 export interface EventType {
@@ -80,6 +82,7 @@ const FONTS = {
 
 export const TEMPLATES: InviteTemplate[] = [
   // Luxury
+  { id: 'cloud-nikah', name: 'Cloud Nikah', tier: 'luxury', tagline: 'Heaven in the clouds · Nikah', image: img('1499346030926-9a72daac6c63', 1200), accent: '#1f3358', accentDark: '#16254a', accentSoft: '#eef3fa', font: FONTS.cormorant, hero: 'light', layout: 'cloud-nikah' },
   { id: 'floral-curtain', name: 'Floral Curtain', tier: 'luxury', tagline: 'Tap the bow, curtains open', image: img('1469371670807-013ccf25f16a', 1200), accent: '#a5728a', accentDark: '#6b4458', accentSoft: '#f7ebf0', font: FONTS.cormorant, hero: 'card', entrance: 'curtain', scene: { from: '#f8ecf1', to: '#ecdae6', petal: '#f4d3de', rose: '#e6a5b9' } },
   { id: 'lavender-curtain', name: 'Lavender Curtain', tier: 'luxury', tagline: 'Soft lilac curtain reveal', image: img('1513278974582-3e1b4a4fa21e', 1200), accent: '#8a72b0', accentDark: '#55457a', accentSoft: '#f1ebf8', font: FONTS.cormorant, hero: 'card', entrance: 'curtain', scene: { from: '#f3edf9', to: '#e3d8f0', petal: '#e2d5f2', rose: '#bfa8de' } },
   { id: 'royal-noir', name: 'Royal Noir', tier: 'luxury', tagline: 'Black-tie elegance', image: img('1606216794074-735e91aa2c92', 1200), accent: '#b8913a', accentDark: '#94722a', accentSoft: '#f6efdf', font: FONTS.cinzel, hero: 'dark' },
