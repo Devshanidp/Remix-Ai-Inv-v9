@@ -6,6 +6,7 @@ import { doc, setDoc, getDoc, collection, addDoc, onSnapshot, updateDoc } from '
 import { getTemplate, templateStyle, DEFAULT_TEMPLATE_ID, TIERS, tierPrice, tierSections, nextStepFor, type Section, type EventType, type InviteTemplate } from './templates';
 import { peopleFor, displayNames } from './people';
 import { EVENT_TYPES } from './templates';
+import { EditDetails, type EditableEvent } from './EditDetails';
 import { EventHome, PaymentModal, TemplatePicker } from './TemplateGallery';
 import { GrandEntrance, InvitationCard } from './GrandEntrance';
 import { fromEventData } from './nikah/nikahData';
@@ -135,6 +136,17 @@ const compressDecodable = async (file: File | Blob, isMultiple: boolean = false)
     reader.onerror = (err) => reject(err);
   });
 };
+
+const musicUrls: Record<string, string> = {
+  'music_1': 'https://cdn.pixabay.com/download/audio/2022/11/22/audio_febc508520.mp3?filename=romantic-piano-128166.mp3',
+  'music_2': 'https://cdn.pixabay.com/download/audio/2022/02/07/audio_c6b122c508.mp3?filename=acoustic-guitar-wedding-115390.mp3',
+  'music_3': 'https://cdn.pixabay.com/download/audio/2021/08/09/audio_88447e769f.mp3?filename=wedding-march-1-6812.mp3'
+};
+const MUSIC_OPTIONS = [
+  { label: 'Romantic Piano', url: musicUrls.music_1 },
+  { label: 'Acoustic Guitar', url: musicUrls.music_2 },
+  { label: 'Wedding March', url: musicUrls.music_3 },
+];
 
 const DEFAULT_WEDDING_IMAGES = {
   banner: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1200&q=80',
@@ -579,6 +591,7 @@ export default function App() {
 
   // State for publishing
   const [isPublished, setIsPublished] = useState(false);
+  const [showEditDetails, setShowEditDetails] = useState(false);
 
   // State for RSVPs
   const [rsvps, setRsvps] = useState<RSVP[]>([]);
@@ -902,11 +915,6 @@ export default function App() {
       }]);
       proceedToNextStep('music');
     } else if (option.id.startsWith('music_')) {
-      const musicUrls: Record<string, string> = {
-        'music_1': 'https://cdn.pixabay.com/download/audio/2022/11/22/audio_febc508520.mp3?filename=romantic-piano-128166.mp3',
-        'music_2': 'https://cdn.pixabay.com/download/audio/2022/02/07/audio_c6b122c508.mp3?filename=acoustic-guitar-wedding-115390.mp3',
-        'music_3': 'https://cdn.pixabay.com/download/audio/2021/08/09/audio_88447e769f.mp3?filename=wedding-march-1-6812.mp3'
-      };
       setEventData(prev => ({ ...prev, musicUrl: musicUrls[option.id], musicName: option.label }));
       setMessages(prev => [...prev.filter(m => m.type !== 'options'), {
         id: Date.now().toString(),
@@ -1309,6 +1317,31 @@ export default function App() {
     }
   }, [isPaid]);
 
+  // Edit form opened from the preview. Invitations that were already shared are updated online too.
+  const saveDetails = async (changes: Partial<EditableEvent>) => {
+    if (Object.keys(changes).length === 0) return;
+    if (inviteId) {
+      try {
+        const uid = await ensureUser();
+        await Promise.race([
+          setDoc(doc(db, 'invitations', inviteId), { ...changes, creatorId: uid }, { merge: true }),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 15000)),
+        ]);
+      } catch (e) {
+        console.error('Error saving edits', e);
+        throw new Error("Couldn't update your shared invitation. Check your connection, or use fewer or smaller photos, and try again.");
+      }
+    }
+    setEventData(prev => ({ ...prev, ...changes }));
+    // Keep the answers shown in the chat in step.
+    setMessages(prev => prev.map(m => {
+      const v = m.sender === 'user' && m.step ? (changes as any)[m.step] : undefined;
+      if (v === undefined) return m;
+      if (m.imageUrls) return { ...m, imageUrls: Array.isArray(v) ? v : v ? [v] : [] };
+      return typeof v === 'string' && !/Image|Photo/.test(m.step!) ? { ...m, content: v || 'Skip' } : m;
+    }));
+  };
+
   const handleEditSave = () => {
     if (!editingMessage) return;
 
@@ -1705,7 +1738,8 @@ export default function App() {
 
             {/* Generated Website Content */}
             {activeTemplate.layout === 'cloud-nikah' ? (
-              <div className={`flex-1 overflow-y-auto ${demo ? 'phone-frame' : ''}`}>
+              <div className={isViewMode ? 'flex-1 flex flex-col' : `nk-contain flex-1 min-h-0 flex flex-col overflow-hidden ${demo ? 'phone-frame' : ''}`}>
+              <div className={`flex-1 overflow-y-auto ${isViewMode ? '' : 'min-h-0'}`}>
                 <React.Suspense fallback={null}>
                   <NikahTemplate
                     data={fromEventData(eventData, activeTemplate.image)}
@@ -1713,13 +1747,13 @@ export default function App() {
                     showWishes={has('rsvp')}
                     showCountdown={has('countdown')}
                     showMusic={has('music')}
-                    soundTop={isViewMode || demo ? 0 : 64}
                     onRsvp={inviteId ? async r => {
                       await addDoc(collection(db, 'invitations', inviteId, 'rsvps'), { ...r, dietary: '', timestamp: Date.now() });
                     } : undefined}
                     wishesPath={inviteId ? ['invitations', inviteId, 'wishes'] : undefined}
                   />
                 </React.Suspense>
+              </div>
               </div>
             ) : (
             <div className={`flex-1 overflow-y-auto bg-gray-50 ${demo ? 'phone-frame' : ''}`}>
@@ -2241,8 +2275,16 @@ export default function App() {
                   )}
                 </div>
                 
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2 sm:gap-3">
                   <button
+                    onClick={() => setShowEditDetails(true)}
+                    className="bg-[var(--accent)] text-white px-5 py-3 rounded-full font-bold hover:bg-[var(--accent-dark)] transition-colors flex items-center gap-2 shadow-md"
+                  >
+                    <Pencil size={20} />
+                    <span>Edit</span>
+                  </button>
+                  <button
+                    aria-label="Change design"
                     onClick={() => setShowTemplatePicker(true)}
                     className="bg-[var(--accent-soft)] text-[var(--accent-dark)] px-5 py-3 rounded-full font-bold hover:brightness-95 transition flex items-center gap-2"
                   >
@@ -2250,6 +2292,7 @@ export default function App() {
                     <span className="hidden sm:inline">Design</span>
                   </button>
                   <button
+                    aria-label="Share"
                     onClick={handleShareClick}
                     disabled={isPublishing}
                     className="bg-gray-100 text-gray-800 px-5 py-3 rounded-full font-bold hover:bg-gray-200 transition-colors flex items-center gap-2 shadow-md disabled:opacity-70"
@@ -2396,6 +2439,23 @@ export default function App() {
               )}
             </AnimatePresence>
           </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Edit all details, from the preview */}
+      <AnimatePresence>
+        {showEditDetails && (
+          <EditDetails
+            data={eventData}
+            people={people}
+            has={has}
+            nikah={activeTemplate.layout === 'cloud-nikah'}
+            musicOptions={MUSIC_OPTIONS}
+            compressOne={compressImage}
+            compressMany={compressMany}
+            onSave={saveDetails}
+            onClose={() => setShowEditDetails(false)}
+          />
         )}
       </AnimatePresence>
 
