@@ -4,11 +4,11 @@ import App from './App.tsx';
 import './index.css';
 
 // /nikah shows the Fidha & Kabeer "heaven in the clouds" template (loaded only on that path).
-const NikahTemplate = lazy(() => import('./nikah/NikahTemplate'));
+const NikahDemoPage = lazy(() => import('./nikah/NikahDemoPage'));
 const isNikah = /^\/nikah\/?$/.test(window.location.pathname);
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    {isNikah ? <Suspense fallback={null}><NikahTemplate /></Suspense> : <App />}
+    {isNikah ? <Suspense fallback={null}><NikahDemoPage /></Suspense> : <App />}
   </StrictMode>,
 );

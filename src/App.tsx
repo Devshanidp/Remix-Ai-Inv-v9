@@ -690,6 +690,18 @@ export default function App() {
       return;
     }
 
+    // /?create=<design id> starts a wedding invitation with that design (used by the /nikah sample page).
+    const createId = params.get('create');
+    if (createId) {
+      window.history.replaceState({}, '', window.location.pathname);
+      const template = getTemplate(createId);
+      const wedding = EVENT_TYPES.find(e => e.id === 'wedding')!;
+      if (template.id === createId) {
+        setSelectedEvent(wedding);
+        startChat(wedding, template);
+      }
+    }
+
     setIsLoading(false);
   }, []);
 
