@@ -509,8 +509,17 @@ const MusicPlayer = ({ url, name, isViewMode, isPublished, hasRsvps }: { url: st
   );
 };
 
-// "Test fill" only shows on the main domain (and local dev), not the vercel.app ones.
-const SHOW_TEST_FILL = ['invitation.devshanidp.xyz', 'localhost', '127.0.0.1'].includes(window.location.hostname);
+// "Test fill" / "Test wedding" are for the owner: local dev, or add ?test=1 to the live link
+// (remembered in this browser). Customers on invitationjs.vercel.app never see them.
+const SHOW_TEST_FILL = (() => {
+  if (['localhost', '127.0.0.1'].includes(window.location.hostname)) return true;
+  try {
+    const q = new URLSearchParams(window.location.search).get('test');
+    if (q === '1') localStorage.setItem('showTest', '1');
+    if (q === '0') localStorage.removeItem('showTest');
+    return localStorage.getItem('showTest') === '1';
+  } catch { return false; }
+})();
 
 const BLANK_EVENT = {
   occasion: '',
