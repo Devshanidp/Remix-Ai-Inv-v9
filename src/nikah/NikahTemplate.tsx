@@ -24,6 +24,8 @@ export interface NikahProps {
 // Spelled out (not the U+FDFD ligature, whose Amiri glyph overflows its box on narrow screens).
 const BISMILLAH = 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ';
 const DUA = 'بَارَكَ اللَّهُ لَكُمَا وَبَارَكَ عَلَيْكُمَا وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ';
+// The sky behind the whole invitation; also stands in when the cover photo is missing.
+const SKY = 'https://images.unsplash.com/photo-1499346030926-9a72daac6c63?auto=format&fit=crop&w=1200&q=80';
 const pad = (n: number) => String(n).padStart(2, '0');
 const TZ = { timeZone: 'Asia/Kolkata' } as const;
 
@@ -333,10 +335,11 @@ export default function NikahTemplate({ data, showRsvp = true, showWishes = true
   return (
     <div className="nk" ref={root}>
       {song && <audio ref={audio} src={song} loop preload="auto" />}
+      <div className="nk-sky" aria-hidden="true"><i style={{ backgroundImage: `url(${SKY})` }} /><b /><b /><b /></div>
       <Petals />
 
       {gate !== 'gone' && (
-        <div className={`nk-gate ${gate === 'fading' ? 'out' : ''}`} style={d.coverImage ? { backgroundImage: `url(${d.coverImage})`, backgroundPosition: '50% 30%' } : undefined}>
+        <div className={`nk-gate ${gate === 'fading' ? 'out' : ''}`} style={d.coverImage ? { backgroundImage: `url(${d.coverImage}), url(${SKY})`, backgroundPosition: '50% 30%' } : undefined}>
           <div className="nk-gate-shade" />
           <div className="nk-gate-frame" />
           <div className="nk-gate-inner">
@@ -364,7 +367,8 @@ export default function NikahTemplate({ data, showRsvp = true, showWishes = true
 
       <main className="nk-page">
         {/* Hero */}
-        <section className="nk-hero" style={!d.heroVideo && d.heroPoster ? { background: `url(${d.heroPoster}) 50% 30% / cover` } : undefined}>
+        <section className="nk-hero" /* the default cover is the sky itself */>
+          {!d.heroVideo && d.heroPoster && !d.heroPoster.includes('photo-1499346030926') && <div className="nk-hero-photo" style={{ backgroundImage: `url(${d.heroPoster})` }} />}
           {d.heroVideo && <video autoPlay muted loop playsInline preload="metadata" poster={d.heroPoster || undefined} src={d.heroVideo} />}
           <div className="nk-hero-fade" />
           <div className="absolute inset-x-0 bottom-0 px-6 pb-10 text-center">

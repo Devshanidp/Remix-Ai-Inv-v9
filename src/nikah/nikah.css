@@ -1,13 +1,22 @@
 @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&display=swap');
 
-.nk { --mist:#f4f7fb; --cloud:#e6edf6; --bg:#f2f8fd; --navy:#1f3358; --deep:#16254a; --gold:#c3a15b; --gold-d:#b08a43; --gold-dd:#7d5b24; --ink:#22304d; --soft:#6b7893;
+.nk { --mist:#f4f7fb; --cloud:#e6edf6; --bg:#f2f8fd; --navy:#1f3358; --deep:#16254a; --gold:#c3a15b; --gold-d:#b08a43; --gold-dd:#7d5b24; --ink:#22304d; --soft:#4d5c7c;
   background:var(--bg); color:var(--ink); font-family:'Cormorant Garamond',serif; min-height:100dvh; }
-.nk-page { max-width:480px; margin:0 auto; position:relative; z-index:1; background:var(--bg); overflow:hidden; box-shadow:0 0 60px rgba(31,51,88,.08); }
+.nk-page { max-width:480px; margin:0 auto; position:relative; z-index:1; background:rgba(236,245,253,.42); overflow:hidden; box-shadow:0 0 60px rgba(31,51,88,.14); }
+/* The cover's sky stays behind every section, with clouds drifting across it. */
+.nk-sky { position:fixed; inset:0; overflow:hidden; pointer-events:none; z-index:0; background:linear-gradient(180deg,#a9cdf0,#dcecfa); }
+.nk-sky i { position:absolute; inset:-4%; background:50% 40%/cover no-repeat; animation:nk-sky 40s ease-in-out infinite alternate; }
+@keyframes nk-sky { to { transform:scale(1.12) translateY(-2%); } }
+.nk-sky b { position:absolute; left:-70%; width:min(120%,760px); height:170px; border-radius:50%; background:radial-gradient(closest-side,rgba(255,255,255,.8),rgba(255,255,255,0)); animation:nk-cloud 46s linear infinite; }
+.nk-sky b:nth-of-type(1) { top:12%; }
+.nk-sky b:nth-of-type(2) { top:44%; animation-duration:64s; animation-delay:-30s; }
+.nk-sky b:nth-of-type(3) { top:74%; animation-duration:54s; animation-delay:-16s; }
+@keyframes nk-cloud { to { transform:translateX(260%); } }
 .nk-cap { font-family:'Cinzel',serif; text-transform:uppercase; letter-spacing:.26em; font-size:12px; }
 .nk-ar { font-family:'Amiri',serif; }
 .nk-rule { width:46px; height:1px; background:var(--gold); margin:16px auto; border:0; }
 .nk-with { font-style:italic; color:var(--gold); font-weight:400; }
-.nk-card { background:#fff; border-radius:18px; box-shadow:0 10px 30px rgba(31,51,88,.08); }
+.nk-card { background:rgba(255,255,255,.72); border:1px solid rgba(195,161,91,.45); border-radius:18px; box-shadow:0 10px 30px rgba(31,51,88,.08); }
 .nk-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; border-radius:999px; font-family:'Cinzel',serif; text-transform:uppercase;
   letter-spacing:.22em; font-size:11.5px; height:47px; padding:0 26px; cursor:pointer; transition:transform .15s, opacity .2s; }
 .nk-btn:active { transform:translateY(1px); }
@@ -30,13 +39,14 @@
 .nk-sound { position:fixed; z-index:60; top:calc(14px + env(safe-area-inset-top)); right:calc(14px + env(safe-area-inset-right)); width:44px; height:44px; border-radius:50%;
   background:#fff; color:var(--navy); border:0; box-shadow:0 6px 18px rgba(31,51,88,.2); display:flex; align-items:center; justify-content:center; cursor:pointer; }
 
-.nk-hero { position:relative; height:100dvh; max-height:var(--nk-h, 100dvh); min-height:560px; overflow:hidden; background:linear-gradient(180deg,#dfe9f5,#f2f8fd); }
+.nk-hero { position:relative; height:100dvh; max-height:var(--nk-h, 100dvh); min-height:560px; overflow:hidden; }
+.nk-hero-photo { position:absolute; inset:0; background:50% 30%/cover no-repeat; -webkit-mask-image:linear-gradient(#000 60%,transparent); mask-image:linear-gradient(#000 60%,transparent); }
 .nk-hero video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
-.nk-hero-fade { position:absolute; inset:0; background:linear-gradient(180deg,rgba(242,248,253,0) 35%,rgba(242,248,253,.75) 62%,#f2f8fd 92%); }
+.nk-hero-fade { position:absolute; inset:0; background:linear-gradient(180deg,rgba(242,248,253,0) 35%,rgba(242,248,253,.62) 64%,rgba(242,248,253,.5) 84%,rgba(242,248,253,0)); }
 .nk-nudge { animation:nk-nudge 2s ease-in-out infinite; }
 @keyframes nk-nudge { 0%,100% { transform:translateY(0) } 50% { transform:translateY(6px) } }
 
-.nk-navy { background:radial-gradient(ellipse at 20% 10%,rgba(255,255,255,.09),transparent 55%),radial-gradient(ellipse at 85% 80%,rgba(255,255,255,.07),transparent 50%),linear-gradient(180deg,#1f3358,#16254a); color:#fff; }
+.nk-navy { background:radial-gradient(ellipse at 20% 10%,rgba(255,255,255,.09),transparent 55%),radial-gradient(ellipse at 85% 80%,rgba(255,255,255,.07),transparent 50%),linear-gradient(180deg,rgba(31,51,88,.88),rgba(22,37,74,.93)); color:#fff; }
 .nk-grid { display:grid; grid-template-columns:repeat(4,1fr); border:1px solid rgba(255,255,255,.4); }
 .nk-grid > div { border-left:1px solid rgba(255,255,255,.4); padding:14px 4px; text-align:center; }
 .nk-grid > div:first-child { border-left:0; }
@@ -46,4 +56,4 @@
 @keyframes nk-slide { from { transform:translateX(0) } to { transform:translateX(-100%) } }
 
 .nk-petals { position:fixed; inset:0; pointer-events:none; z-index:0; }
-@media (prefers-reduced-motion: reduce) { .nk-marquee-track, .nk-nudge { animation:none; } .nk-petals { display:none; } }
+@media (prefers-reduced-motion: reduce) { .nk-marquee-track, .nk-nudge, .nk-sky i, .nk-sky b { animation:none; } .nk-petals { display:none; } }

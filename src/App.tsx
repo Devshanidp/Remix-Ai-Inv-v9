@@ -10,6 +10,7 @@ import { EditDetails, type EditableEvent } from './EditDetails';
 import { EventHome, PaymentModal, TemplatePicker } from './TemplateGallery';
 import { GrandEntrance, InvitationCard } from './GrandEntrance';
 import { ArtCover } from './art/ArtCover';
+import { ArtPage, artOf, themeVars } from './art/PageArt';
 import { DemoPage } from './DemoPage';
 import { demoData } from './demoCouples';
 import { fromEventData } from './nikah/nikahData';
@@ -85,7 +86,7 @@ const CountdownTimer = ({ targetDate, targetTime }: { targetDate: string, target
   if (!targetDate) return null;
 
   return (
-    <div className="flex justify-center gap-3 md:gap-6 my-8">
+    <div className="grid grid-cols-4 gap-2">
       {[
         { label: 'Days', value: timeLeft.days },
         { label: 'Hours', value: timeLeft.hours },
@@ -93,10 +94,10 @@ const CountdownTimer = ({ targetDate, targetTime }: { targetDate: string, target
         { label: 'Secs', value: timeLeft.seconds }
       ].map((item, i) => (
         <div key={i} className="flex flex-col items-center">
-          <div className="w-16 h-16 md:w-20 md:h-20 bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.08)] border border-[var(--accent-soft)] flex items-center justify-center text-2xl md:text-3xl font-bold text-[var(--accent)] font-['Playfair_Display',serif] lining-nums">
+          <div className="art-card w-full aspect-square max-w-16 rounded-2xl flex items-center justify-center text-2xl font-bold text-[var(--accent)] font-['Playfair_Display',serif] lining-nums">
             {item.value.toString().padStart(2, '0')}
           </div>
-          <span className="text-[10px] md:text-xs font-bold text-gray-500 mt-3 uppercase tracking-[0.2em]">{item.label}</span>
+          <span className="text-[10px] font-bold text-gray-500 mt-2 uppercase tracking-[0.12em]">{item.label}</span>
         </div>
       ))}
     </div>
@@ -216,7 +217,7 @@ const AutoSlider = ({ photos }: { photos: string[] }) => {
   if (!photos.length) return null;
 
   return (
-    <div className="relative w-full h-[400px] md:h-[500px] overflow-hidden rounded-3xl shadow-lg">
+    <div className="relative w-full aspect-[4/5] overflow-hidden rounded-3xl art-photo">
       <AnimatePresence mode="wait">
         <motion.img
           key={currentIndex}
@@ -416,15 +417,14 @@ const parseMenu = (menu: string) =>
 const BonAppetitMenu = ({ menu, title = 'The Wedding Feast' }: { menu: string; title?: string }) => {
   const courses = parseMenu(menu);
   return (
-    <div className="relative bg-[#fffaf7] rounded-3xl border border-[#ead7cf] px-6 py-10 md:px-12 text-center overflow-hidden">
-      <div className="absolute inset-3 rounded-2xl border border-dashed border-[#e3c3b8] pointer-events-none" />
+    <div className="text-center">
       <UtensilsCrossed className="mx-auto text-[var(--accent)] mb-3" size={28} />
-      <p className="text-xs uppercase tracking-[0.35em] text-[#b98b7e] mb-2">{title}</p>
-      <h3 className="text-4xl md:text-5xl font-serif italic text-gray-800 mb-2">Bon Appétit</h3>
+      <p className="text-xs uppercase tracking-[0.25em] text-[var(--accent)] mb-2">{title}</p>
+      <h3 className="text-4xl font-serif text-gray-800 mb-2">Bon Appétit</h3>
       <div className="flex items-center justify-center gap-3 mb-8 text-[var(--accent)]">
-        <span className="h-px w-12 bg-[#e3c3b8]" />
+        <span className="h-px w-12 bg-[var(--line)]" />
         <span className="text-lg">❦</span>
-        <span className="h-px w-12 bg-[#e3c3b8]" />
+        <span className="h-px w-12 bg-[var(--line)]" />
       </div>
       <div className="space-y-7 relative">
         {courses.map((c, i) => (
@@ -1444,11 +1444,14 @@ export default function App() {
     ? <img src={photo} className="w-full h-full object-cover" alt={name} />
     : <div className="w-full h-full flex items-center justify-center bg-[var(--accent-soft)] text-[var(--accent)] font-serif text-8xl" aria-hidden>{name.replace(/^The\s+/i, '').charAt(0).toUpperCase()}</div>;
   // Basic illustrated invitations are just the cover, so its paper colour fills the page.
+  // The pages after the cover repeat its frame, colours and movement.
+  const pageArt = artOf(activeTemplate);
   const coverOnly = activeTemplate.hero === 'art' && !has('venue');
+  const paper = { background: coverOnly ? `linear-gradient(${pageArt.colors.bg} 50%, ${pageArt.colors.bg2} 50%)` : pageArt.colors.bg2 };
   const coupleDisplayName = displayNames(people, eventData.groomName, eventData.brideName);
 
   return (
-    <div className={`min-h-screen max-w-2xl mx-auto ${isViewMode ? 'p-0' : 'p-4'} md:p-6 flex flex-col`} style={templateStyle(activeTemplate)}>
+    <div className={`min-h-screen max-w-2xl mx-auto ${isViewMode ? 'p-0' : 'p-4 md:p-6'} flex flex-col`} style={templateStyle(activeTemplate)}>
       {!isViewMode && (
         <div className="flex-1 pb-24">
           <div className="sticky top-2 z-30 mb-6 flex justify-center">
@@ -1743,6 +1746,7 @@ export default function App() {
       </div>
       )}
 
+      {isViewMode && <div className="fixed inset-0 -z-10" style={paper} aria-hidden />}
       {/* Preview Modal */}
       <AnimatePresence>
         {showPreview && (
@@ -1751,7 +1755,7 @@ export default function App() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: '100%' }}
             transition={{ type: 'spring', bounce: 0, duration: 0.4 }}
-            className={`fixed inset-0 z-50 flex flex-col overflow-hidden bg-white ${isViewMode ? 'static min-h-screen' : ''}`}
+            className={`fixed inset-0 z-50 flex flex-col overflow-hidden ${isViewMode ? 'static min-h-screen' : 'bg-white'}`}
           >
             {/* Modal Header */}
             {!isViewMode && (
@@ -1786,8 +1790,8 @@ export default function App() {
               </div>
               </div>
             ) : (
-            <div className={`flex-1 overflow-y-auto bg-gray-50 ${coverOnly ? 'flex flex-col' : ''}`} style={coverOnly ? { background: `linear-gradient(${activeTemplate.art!.colors.bg} 50%, ${activeTemplate.art!.colors.bg2} 50%)` } : undefined}>
-              <div className={`max-w-4xl w-full mx-auto min-h-full relative ${coverOnly ? 'my-auto' : 'bg-white shadow-sm pb-20'}`}>
+            <div className={`art-theme flex-1 overflow-y-auto overflow-x-hidden ${coverOnly ? 'flex flex-col' : ''}`} style={{ ...themeVars(pageArt), ...paper }}>
+              <div className={`max-w-[480px] w-full mx-auto relative ${coverOnly ? 'my-auto' : 'min-h-full'}`}>
                 
                 {/* Music Player */}
                 {has('music') && eventData.musicUrl && (
@@ -1802,7 +1806,7 @@ export default function App() {
 
                 {/* Hero Section */}
                 {activeTemplate.hero === 'art' ? (
-                  <div style={{ background: activeTemplate.art!.colors.bg2, paddingBottom: has('countdown') && eventData.date ? 80 : 0 }}>
+                  <div>
                     <div className="max-w-[480px] mx-auto">
                       <ArtCover
                         // Curtain designs start their movement once the curtain is open.
@@ -1834,15 +1838,15 @@ export default function App() {
                     location={eventData.location}
                   />
                 ) : (
-                <div className={`relative ${darkHero ? 'h-[75vh] min-h-[480px] bg-gray-900' : 'h-[60vh] min-h-[400px] bg-[var(--accent-soft)]'} w-full flex items-center justify-center overflow-hidden`}>
+                <div className={`relative ${has('venue') ? 'h-[75vh] min-h-[480px]' : 'min-h-[100svh]'} ${darkHero ? 'bg-gray-900' : 'bg-[var(--paper)]'} w-full flex items-center justify-center overflow-hidden`}>
                   <img 
                     src={previewBanner} 
                     alt="Hero" 
                     className={`art-zoom absolute inset-0 w-full h-full object-cover ${darkHero ? '' : 'opacity-40 blur-[2px]'}`}
                   />
-                  <div className={`absolute inset-0 ${darkHero ? 'bg-gradient-to-b from-black/20 via-black/40 to-black/75' : 'bg-gradient-to-b from-white/40 to-white/80'}`}></div>
+                  <div className="absolute inset-0" style={{ background: darkHero ? `linear-gradient(rgba(0,0,0,.2), rgba(0,0,0,.45) 55%, rgba(0,0,0,.72) 88%, ${pageArt.colors.bg})` : `linear-gradient(${pageArt.colors.bg}66, ${pageArt.colors.bg}cc 70%, ${pageArt.colors.bg})` }}></div>
                   
-                  <div className={`relative z-10 text-center p-6 ${darkHero ? '[&_h1]:!text-white [&_h3]:!text-[var(--accent-soft)] [&_p]:!text-white/90 [&_a]:!text-white/90 [&_svg]:!text-[var(--accent-soft)]' : ''}`}>
+                  <div className={`relative z-10 text-center p-6 ${darkHero ? '[&_h1]:!text-white [&_h3]:!text-white/90 [&_p]:!text-white/90 [&_a]:!text-white/90 [&_svg]:!text-[var(--line)]' : ''}`}>
                     <motion.div 
                       initial={{ opacity: 0, y: 30 }}
                       whileInView={{ opacity: 1, y: 0 }}
@@ -1859,7 +1863,7 @@ export default function App() {
                       viewport={{ once: true }}
                       transition={{ duration: 0.8, delay: 0.4 }}
                     >
-                      <h1 className="text-5xl md:text-7xl font-bold font-serif mb-6 text-gray-800 drop-shadow-sm">
+                      <h1 className="text-5xl font-serif mb-6 text-gray-800 drop-shadow-sm">
                         {coupleDisplayName}
                       </h1>
                     </motion.div>
@@ -1900,14 +1904,16 @@ export default function App() {
 
                 {/* Countdown Section */}
                 {has('countdown') && eventData.date && (
-                  <div className="relative -mt-16 z-20 px-4">
+                  <ArtPage art={pageArt}>
+                    <h2 className="text-3xl font-serif text-gray-800">Counting the days</h2>
+                    <div className="art-rule"><span /></div>
                     <CountdownTimer targetDate={eventData.date} targetTime={eventData.time} />
-                  </div>
+                  </ArtPage>
                 )}
 
                 {/* Couple Section */}
-                <div className={`py-20 px-6 max-w-5xl mx-auto overflow-hidden ${has('couple') ? '' : 'hidden'}`}>
-                  <div className="flex flex-col md:flex-row items-center justify-center gap-12">
+                {has('couple') && <ArtPage art={pageArt}>
+                  <div className="flex flex-col items-center justify-center gap-8">
                     <motion.div 
                       initial={{ opacity: 0, x: -50 }}
                       whileInView={{ opacity: 1, x: 0 }}
@@ -1915,17 +1921,17 @@ export default function App() {
                       transition={{ duration: 0.8 }}
                       className="text-center flex-1"
                     >
-                      <div className="w-56 h-56 mx-auto rounded-full overflow-hidden mb-6 border-4 border-[var(--accent-soft)] shadow-lg">
+                      <div className="w-[46cqw] h-[46cqw] mx-auto rounded-full overflow-hidden mb-5 art-photo">
                         {portrait(eventData.groomPhoto, eventData.groomName || people.p1)}
                       </div>
-                      <h2 className="text-3xl font-serif font-bold text-gray-800 mb-2">{eventData.groomName || people.p1}</h2>
+                      <h2 className="text-4xl font-serif text-gray-800 mb-2">{eventData.groomName || people.p1}</h2>
                       {people.parents ? (<>
                         {said(eventData.groomParents) && <>
                           <p className="text-gray-500 italic mb-1">Son of</p>
                           <p className="text-gray-700 font-medium text-lg">{eventData.groomParents}</p>
                         </>}
                       </>) : (
-                        <p className="text-xs uppercase tracking-[0.3em] text-[var(--accent)]">{people.p1}</p>
+                        <p className="text-xs uppercase tracking-[0.2em] text-[var(--accent)]">{people.p1}</p>
                       )}
                     </motion.div>
                     {people.couple && (<>
@@ -1947,35 +1953,35 @@ export default function App() {
                       transition={{ duration: 0.8 }}
                       className="text-center flex-1"
                     >
-                      <div className="w-56 h-56 mx-auto rounded-full overflow-hidden mb-6 border-4 border-[var(--accent-soft)] shadow-lg">
+                      <div className="w-[46cqw] h-[46cqw] mx-auto rounded-full overflow-hidden mb-5 art-photo">
                         {portrait(eventData.bridePhoto, eventData.brideName || people.p2 || '')}
                       </div>
-                      <h2 className="text-3xl font-serif font-bold text-gray-800 mb-2">{eventData.brideName || people.p2}</h2>
+                      <h2 className="text-4xl font-serif text-gray-800 mb-2">{eventData.brideName || people.p2}</h2>
                       {people.parents ? (<>
                         {said(eventData.brideParents) && <>
                           <p className="text-gray-500 italic mb-1">Daughter of</p>
                           <p className="text-gray-700 font-medium text-lg">{eventData.brideParents}</p>
                         </>}
                       </>) : (
-                        <p className="text-xs uppercase tracking-[0.3em] text-[var(--accent)]">{people.p2}</p>
+                        <p className="text-xs uppercase tracking-[0.2em] text-[var(--accent)]">{people.p2}</p>
                       )}
                     </motion.div>
                     </>)}
                   </div>
-                </div>
+                </ArtPage>}
 
                 {/* Gallery Section */}
-                <div className={`py-16 px-6 bg-[var(--accent-soft)]/50 overflow-hidden ${has('gallery') && previewGalleryPhotos.length ? '' : 'hidden'}`}>
+                {has('gallery') && previewGalleryPhotos.length > 0 && <ArtPage art={pageArt}>
                     <motion.h2 
                       initial={{ opacity: 0, x: -30 }}
                       whileInView={{ opacity: 1, x: 0 }}
                       viewport={{ once: true }}
                       transition={{ duration: 0.6 }}
-                      className="text-3xl font-bold text-center text-gray-800 mb-10 font-serif"
+                      className="text-3xl text-gray-800 mb-7 font-serif"
                     >
                       Captured Moments
                     </motion.h2>
-                    <div className="max-w-4xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div className="grid grid-cols-2 gap-3">
                       {previewGalleryPhotos.map((url, i) => (
                         <motion.div 
                           key={i} 
@@ -1983,22 +1989,22 @@ export default function App() {
                           whileInView={{ opacity: 1, y: 0 }}
                           viewport={{ once: true }}
                           transition={{ duration: 0.5, delay: i * 0.1 }}
-                          className="aspect-square rounded-2xl overflow-hidden shadow-sm border-4 border-white"
+                          className={`rounded-2xl overflow-hidden art-photo ${i === previewGalleryPhotos.length - 1 && i % 2 === 0 ? 'col-span-2 aspect-[4/3]' : 'aspect-square'}`}
                         >
                           <img src={url} className="w-full h-full object-cover hover:scale-110 transition-transform duration-500" alt={`Gallery ${i}`} />
                         </motion.div>
                       ))}
                     </div>
-                  </div>
+                  </ArtPage>}
 
                 {/* Memories Section */}
-                <div className={`py-16 px-6 max-w-5xl mx-auto overflow-hidden ${has('memories') && previewMemoriesPhotos.length ? '' : 'hidden'}`}>
+                {has('memories') && previewMemoriesPhotos.length > 0 && <ArtPage art={pageArt}>
                     <motion.h2 
                       initial={{ opacity: 0, x: 30 }}
                       whileInView={{ opacity: 1, x: 0 }}
                       viewport={{ once: true }}
                       transition={{ duration: 0.6 }}
-                      className="text-3xl font-bold text-center text-gray-800 mb-10 font-serif"
+                      className="text-3xl text-gray-800 mb-7 font-serif"
                     >
                       Sweet Memories
                     </motion.h2>
@@ -2010,11 +2016,11 @@ export default function App() {
                     >
                       <AutoSlider photos={previewMemoriesPhotos} />
                     </motion.div>
-                  </div>
+                  </ArtPage>}
 
                 {/* Venue & Location Section */}
                 {has('venue') && eventData.location && (
-                  <div className="py-10 px-6 max-w-2xl mx-auto text-center overflow-hidden">
+                  <ArtPage art={pageArt}>
                     <motion.h2 
                       initial={{ opacity: 0, x: -30 }}
                       whileInView={{ opacity: 1, x: 0 }}
@@ -2029,9 +2035,9 @@ export default function App() {
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true }}
                       transition={{ duration: 0.8, delay: 0.2 }}
-                      className="bg-white p-4 rounded-3xl shadow-sm border border-gray-100"
+                      className="art-card p-3 pb-5 rounded-3xl"
                     >
-                      <div className="w-full h-48 md:h-64 rounded-2xl overflow-hidden bg-gray-100 mb-4 relative">
+                      <div className="w-full h-48 rounded-2xl overflow-hidden bg-gray-100 mb-4 relative">
                         <iframe
                           title="Venue Map"
                           width="100%"
@@ -2043,7 +2049,7 @@ export default function App() {
                           src={`https://maps.google.com/maps?q=${encodeURIComponent(eventData.location)}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
                         ></iframe>
                       </div>
-                      <h3 className="text-2xl font-bold text-gray-800 mb-2 uppercase tracking-wide">
+                      <h3 className="text-xl font-bold text-gray-800 mb-2 uppercase tracking-wide">
                         {eventData.location.split(',')[0].trim()}
                       </h3>
                       {eventData.location.split(',').length > 1 && (
@@ -2055,17 +2061,17 @@ export default function App() {
                         href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(eventData.location)}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 bg-[var(--accent)] text-white px-8 py-3 rounded-full font-bold hover:bg-[var(--accent-dark)] transition-colors shadow-md mt-4"
+                        className="inline-flex items-center gap-2 art-btn px-6 py-3 rounded-full font-bold transition-colors mt-4 whitespace-nowrap"
                       >
                         <MapPin size={18} />
                         <span>Navigate Location</span>
                       </a>
                     </motion.div>
-                  </div>
+                  </ArtPage>
                 )}
 
                 {/* Details Section & RSVP */}
-                <div className={`py-20 px-6 text-center overflow-hidden ${has('rsvp') ? '' : 'hidden'}`}>
+                {has('rsvp') && <ArtPage art={pageArt}>
                   <motion.h2 
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
@@ -2080,20 +2086,20 @@ export default function App() {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ duration: 0.6, delay: 0.2 }}
-                    className="text-gray-600 max-w-2xl mx-auto text-lg leading-relaxed"
+                    className="text-gray-600 text-lg leading-relaxed"
                   >
                     We are so excited to share this special {eventData.occasion.toLowerCase() || 'event'} with our favorite people. 
                     Please explore the website for more details about the event, travel information, and to RSVP.
                   </motion.p>
 
 
-                  <div className="max-w-2xl mx-auto mt-16 text-left">
+                  <div className="mt-8 text-left">
                     {has('schedule') && ((eventData.schedule && eventData.schedule.toLowerCase() !== 'skip') || !isViewMode) && (
                       <motion.div 
                         initial={{ opacity: 0, y: 20 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
-                        className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 relative group"
+                        className="art-card p-6 rounded-3xl relative group"
                       >
                         {!isViewMode && (
                           <button onClick={() => setEditingMessage({ id: 'schedule', step: 'schedule', value: (!eventData.schedule || eventData.schedule.toLowerCase() === 'skip') ? '' : eventData.schedule })} className="absolute top-4 right-4 p-2 bg-white rounded-full shadow-md opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-gray-800">
@@ -2112,14 +2118,17 @@ export default function App() {
                         </div>
                       </motion.div>
                     )}
+                  </div>
+                </ArtPage>}
 
-                    {/* Bon Appétit Menu Section */}
+                {/* Bon Appétit Menu Section */}
                     {has('menu') && ((eventData.menu && eventData.menu.toLowerCase() !== 'skip') || !isViewMode) && (
+                      <ArtPage art={pageArt}>
                       <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
-                        className="mt-8 relative group"
+                        className="relative group"
                       >
                         {!isViewMode && (
                           <button onClick={() => setEditingMessage({ id: 'menu', step: 'menu', value: (!eventData.menu || eventData.menu.toLowerCase() === 'skip') ? '' : eventData.menu })} className="absolute top-4 right-4 z-10 p-2 bg-white rounded-full shadow-md opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-gray-800">
@@ -2127,7 +2136,7 @@ export default function App() {
                           </button>
                         )}
                         {(!eventData.menu || eventData.menu.toLowerCase() === 'skip') ? (
-                          <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 text-center">
+                          <div className="art-card p-6 rounded-3xl text-center">
                             <h3 className="text-2xl font-bold text-gray-800 mb-2 font-serif flex items-center justify-center gap-2">
                               <UtensilsCrossed className="text-[var(--accent)]" /> Bon Appétit
                             </h3>
@@ -2137,14 +2146,17 @@ export default function App() {
                           <BonAppetitMenu menu={eventData.menu} title={people.feast} />
                         )}
                       </motion.div>
+                      </ArtPage>
                     )}
-                  </div>
 
                   {/* RSVP Section */}
+                  {has('rsvp') && <ArtPage art={pageArt}>
+                  <h2 className="text-3xl font-serif text-gray-800">Will you join us?</h2>
+                  <div className="art-rule !mb-0"><span /></div>
                   {rsvpState === 'idle' && (
                     <button 
                       onClick={() => setRsvpState('filling')}
-                      className="mt-10 bg-[var(--accent)] text-white px-10 py-4 rounded-full font-bold text-lg hover:bg-[var(--accent-dark)] transition-colors shadow-md"
+                      className="art-btn mt-8 mx-auto px-10 py-4 rounded-full font-bold text-lg transition-colors"
                     >
                       RSVP Now
                     </button>
@@ -2172,7 +2184,7 @@ export default function App() {
                           setRsvpState('submitted'); 
                         }
                       }} 
-                      className="mt-10 max-w-md mx-auto bg-white p-8 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 text-left"
+                      className="art-card mt-8 p-5 rounded-3xl text-left"
                     >
                       <h3 className="text-2xl font-bold text-gray-800 mb-6 text-center">RSVP</h3>
                       <div className="space-y-5">
@@ -2184,13 +2196,13 @@ export default function App() {
                             placeholder="e.g. Jane Doe"
                             value={rsvpForm.name} 
                             onChange={e => setRsvpForm({...rsvpForm, name: e.target.value})} 
-                            className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:bg-white transition-all" 
+                            className="w-full art-input px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--accent)] transition-all" 
                           />
                         </div>
                         <div>
                           <label className="block text-sm font-semibold text-gray-700 mb-2">Will you attend?</label>
                           <div className="flex flex-col gap-3">
-                            <label className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all ${rsvpForm.attending === 'yes' ? 'border-[var(--accent)] bg-[var(--accent-soft)]/50' : 'border-gray-200 hover:bg-gray-50'}`}>
+                            <label className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all ${rsvpForm.attending === 'yes' ? 'border-[var(--accent)] bg-[var(--accent-soft)]/50' : 'border-[var(--line)]/40'}`}>
                               <input 
                                 type="radio" 
                                 name="attending" 
@@ -2201,7 +2213,7 @@ export default function App() {
                               />
                               <span className="font-medium text-gray-700">Joyfully Accept</span>
                             </label>
-                            <label className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all ${rsvpForm.attending === 'no' ? 'border-[var(--accent)] bg-[var(--accent-soft)]/50' : 'border-gray-200 hover:bg-gray-50'}`}>
+                            <label className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all ${rsvpForm.attending === 'no' ? 'border-[var(--accent)] bg-[var(--accent-soft)]/50' : 'border-[var(--line)]/40'}`}>
                               <input 
                                 type="radio" 
                                 name="attending" 
@@ -2225,7 +2237,7 @@ export default function App() {
                                 max="10" 
                                 value={rsvpForm.guests} 
                                 onChange={e => setRsvpForm({...rsvpForm, guests: parseInt(e.target.value) || 1})} 
-                                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:bg-white transition-all" 
+                                className="w-full art-input px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--accent)] transition-all" 
                               />
                             </div>
                             <div>
@@ -2234,14 +2246,14 @@ export default function App() {
                                 placeholder="e.g. Vegetarian, Gluten-free"
                                 value={rsvpForm.dietary} 
                                 onChange={e => setRsvpForm({...rsvpForm, dietary: e.target.value})} 
-                                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:bg-white transition-all resize-none" 
+                                className="w-full art-input px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--accent)] transition-all resize-none" 
                                 rows={2}
                               ></textarea>
                             </div>
                           </motion.div>
                         )}
                         
-                        <button type="submit" className="w-full bg-[var(--accent)] text-white px-6 py-4 rounded-xl font-bold text-lg hover:bg-[var(--accent-dark)] transition-colors shadow-sm mt-2">
+                        <button type="submit" className="art-btn w-full px-6 py-4 rounded-xl font-bold text-lg transition-colors mt-2">
                           Send RSVP
                         </button>
                         <button 
@@ -2259,9 +2271,9 @@ export default function App() {
                     <motion.div 
                       initial={{ opacity: 0, scale: 0.95 }}
                       animate={{ opacity: 1, scale: 1 }}
-                      className="mt-10 max-w-md mx-auto bg-[var(--accent-soft)] text-gray-800 p-8 rounded-3xl border border-[var(--accent-soft)] shadow-sm"
+                      className="art-card mt-8 p-6 rounded-3xl"
                     >
-                      <div className="w-16 h-16 bg-[var(--accent)] text-white rounded-full flex items-center justify-center mx-auto mb-4">
+                      <div className="art-btn w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
                         <Check size={32} />
                       </div>
                       <h3 className="text-2xl font-bold mb-2">Thank you, {rsvpForm.name}!</h3>
@@ -2282,7 +2294,7 @@ export default function App() {
                       </button>
                     </motion.div>
                   )}
-                </div>
+                </ArtPage>}
               </div>
             </div>
 

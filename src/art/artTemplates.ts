@@ -17,12 +17,12 @@ export interface Palette {
   bg: string; bg2: string;    // paper, top to bottom
   ink: string; line: string;  // lettering, and fine ornament lines
   a: string; b: string; leaf: string; // flowers / shapes
-  accent: string; deep: string; soft: string; // rest of the page (white background)
+  accent: string; deep: string; soft: string; // buttons and small headings on the pages after the cover
 }
 const p = (bg: string, bg2: string, ink: string, line: string, a: string, b: string, leaf: string, accent: string, deep: string, soft: string): Palette =>
   ({ bg, bg2, ink, line, a, b, leaf, accent, deep, soft });
 
-const PALETTES = {
+export const PALETTES = {
   ivory:    p('#fdfaf3', '#f7efe0', '#4a3a24', '#b8924a', '#e3c48d', '#f0dfc0', '#a3a77f', '#a37c35', '#7d5d24', '#f8f1e3'),
   emerald:  p('#0f3d33', '#0a2b25', '#f5ead0', '#d3b06a', '#d3b06a', '#1c5a4b', '#3f8069', '#1f6b58', '#124a3c', '#e9f3ef'),
   mint:     p('#f2f8f3', '#dfeee3', '#1f4d3d', '#b0924f', '#a9d0b6', '#cfe5d5', '#7fae90', '#3f7d63', '#2a5c47', '#edf6f0'),

@@ -47,12 +47,12 @@
 .art-d-petal { top: -4%; width: 3cqw; height: 4cqw; border-radius: 80% 10% 80% 20%; opacity: .7; animation: art-fall linear infinite; }
 .art-d-leaf { top: -4%; width: 2.2cqw; height: 5cqw; border-radius: 100% 0; opacity: .55; animation: art-fall linear infinite; }
 .art-d-confetti { top: -4%; width: 1.6cqw; height: 3cqw; border-radius: .4cqw; opacity: .75; animation: art-tumble linear infinite; }
-@keyframes art-fall { to { transform: translate(var(--x), 182cqw) rotate(540deg); } }
-@keyframes art-tumble { to { transform: translate(var(--x), 182cqw) rotate(420deg) rotateX(900deg); } }
+@keyframes art-fall { to { transform: translate(var(--x), var(--fall, 182cqw)) rotate(540deg); } }
+@keyframes art-tumble { to { transform: translate(var(--x), var(--fall, 182cqw)) rotate(420deg) rotateX(900deg); } }
 .art-d-dust { bottom: -2%; width: 1cqw; height: 1cqw; border-radius: 50%; box-shadow: 0 0 1.6cqw var(--c); animation: art-rise linear infinite; }
-@keyframes art-rise { 0% { opacity: 0; } 15%, 70% { opacity: .85; } 100% { opacity: 0; transform: translate(var(--x), -150cqw); } }
+@keyframes art-rise { 0% { opacity: 0; } 15%, 70% { opacity: .85; } 100% { opacity: 0; transform: translate(var(--x), calc(var(--fall, 160cqw) * -.94)); } }
 .art-d-balloon { bottom: -12%; width: 6cqw; height: 7.4cqw; border-radius: 50% 50% 50% 50% / 45% 45% 55% 55%; opacity: .5; animation: art-up linear infinite; }
-@keyframes art-up { to { transform: translate(var(--x), -200cqw); } }
+@keyframes art-up { to { transform: translate(var(--x), calc(var(--fall, 180cqw) * -1.12)); } }
 .art-d-twinkle { width: 3cqw; height: 3cqw; clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%); animation: art-twinkle ease-in-out infinite; }
 @keyframes art-twinkle { 0%, 100% { opacity: 0; transform: scale(.3) rotate(0); } 50% { opacity: .9; transform: scale(1) rotate(45deg); } }
 .art-d-bokeh { width: 7cqw; height: 7cqw; border-radius: 50%; filter: blur(.8cqw); animation: art-bokeh ease-in-out infinite; }
@@ -62,8 +62,30 @@
 .art-zoom { animation: art-zoom 24s ease-in-out infinite alternate; }
 @keyframes art-zoom { from { transform: scale(1); } to { transform: scale(1.14); } }
 
+/* ---- Pages after the cover (PageArt.tsx) ---- */
+.art-page { position: relative; overflow: hidden; container-type: inline-size; color: var(--ink); text-align: center; }
+.art-page-frame { position: absolute; inset: 0; opacity: 0; transform: scale(1.06); transition: opacity 1s ease, transform 1.4s cubic-bezier(.2, .7, .2, 1); }
+.art-seen .art-page-frame { opacity: 1; transform: none; }
+.art-page-motif { width: 20cqw; height: 20cqw; margin: 0 auto 4cqw; flex: none; overflow: visible; }
+.art-live .art-page-rays { transform-origin: 50px 24px; animation: art-spin 90s linear infinite; }
+
+/* The shared sections wear the cover's colours. These rules are unlayered, so they win over Tailwind's. */
+.art-theme :is(.text-gray-800, .text-gray-700, .text-gray-600) { color: var(--ink); }
+.art-theme .text-gray-500 { color: color-mix(in srgb, var(--ink) 78%, transparent); }
+.art-theme .font-serif { font-weight: 400; overflow-wrap: break-word; }
+.art-theme .art-card { background: var(--card); border: 1px solid color-mix(in srgb, var(--line) 55%, transparent); box-shadow: none; }
+.art-theme .art-photo { border: 3px solid var(--line); }
+.art-theme .art-btn { background: var(--accent); color: var(--on-accent); }
+.art-theme .art-btn:hover { background: var(--accent-dark); }
+.art-theme .art-input { background: var(--card); border-color: color-mix(in srgb, var(--line) 60%, transparent); color: var(--ink); }
+.art-theme .art-input::placeholder { color: color-mix(in srgb, var(--ink) 55%, transparent); }
+.art-rule { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--line); margin: 14px 0 26px; }
+.art-rule::before, .art-rule::after { content: ''; width: 48px; height: 1px; background: currentColor; }
+.art-rule span { width: 7px; height: 7px; background: currentColor; transform: rotate(45deg); }
+
 @media (prefers-reduced-motion: reduce) {
   .art-zoom { animation: none; }
   .art-live *, .art-live { animation: none !important; }
   .art-door, .art-veil, .art-d { display: none; }
+  .art-page-frame { transition: none; transform: none; }
 }
