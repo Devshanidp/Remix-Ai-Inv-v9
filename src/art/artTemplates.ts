@@ -88,6 +88,16 @@ const ROWS: Row[] = [
   ['Simple Crescent', B, 'nikah', 'Quiet, thin gold lines', 'line', 'crescent', 'ivory', 'cormorant'],
   ['White Lantern', B, 'nikah', 'Lantern on clean white', 'arch', 'lantern', 'mono', 'marcellus'],
   ['Olive Nikah', B, 'nikah', 'Olive leaves and calm', 'sprigs', 'star8', 'olive', 'cormorant'],
+  ['Green Dome', B, 'nikah', 'Mosque in soft green', 'line', 'mosque', 'mint', 'marcellus'],
+  ['Blue Crescent', B, 'nikah', 'Crescent on powder blue', 'scallop', 'crescent', 'dusty', 'cormorant'],
+  ['Blush Nikah', B, 'nikah', 'Pink arch and lantern', 'arch', 'lantern', 'blush', 'parisienne'],
+  ['Emerald Simple', B, 'nikah', 'Dark green, gold crescent', 'line', 'crescent', 'emerald', 'cinzel'],
+  ['Nikah Rings', B, 'nikah', 'Two rings and green leaves', 'sprigs', 'rings', 'sage', 'vibes'],
+  ['Golden Border', B, 'nikah', 'Gold bands, eight-point star', 'band', 'star8', 'ivory', 'cormorant'],
+  ['Lilac Nikah', B, 'nikah', 'Lavender flowers and crescent', 'corners', 'crescent', 'lilac', 'pinyon'],
+  ['Desert Mosque', B, 'nikah', 'Warm sand and terracotta', 'arch', 'mosque', 'terra', 'italiana'],
+  ['Navy Lantern', B, 'nikah', 'Gold lantern on navy', 'deco', 'lantern', 'navy', 'marcellus'],
+  ['Teal Lattice', B, 'nikah', 'Star lattice in teal', 'jali', 'monogram', 'teal', 'playfair'],
 
   // ---- Hindu
   ['Royal Mandapam', L, 'hindu', 'Temple pillars in maroon and gold', 'temple', 'kalash', 'maroon', 'cormorant', 'top'],
