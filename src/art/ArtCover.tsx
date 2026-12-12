@@ -1,7 +1,8 @@
 import React from 'react';
 import type { InviteTemplate } from '../templates';
 import { isScript, type Frame } from './artTemplates';
-import { FrameArt, H, W, range, rnd } from './frames';
+import { FrameArt, H, W } from './frames';
+import { CoverMotion, motifClass, openingClass } from './motion';
 import { MotifArt } from './motifs';
 import './art.css';
 
@@ -45,20 +46,20 @@ export const ArtCover = ({ template: t, text, photo, live }: { template: InviteT
   const hindu = text.wedding && t.style === 'hindu';
 
   return (
-    <div className="relative w-full overflow-hidden" style={{ containerType: 'inline-size', aspectRatio: `${W} / ${H}`, background: `linear-gradient(180deg, ${c.bg}, ${c.bg2})`, color: c.ink }}>
-      <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 w-full h-full" aria-hidden><FrameArt frame={frame} c={c} id={id} /></svg>
-      {live && t.tier === 'luxury' && range(10).map(i => (
-        <span key={i} className="art-petal" aria-hidden style={{ left: `${rnd(i) * 96}%`, background: c.a, animationDuration: `${9 + rnd(i + 3) * 8}s`, animationDelay: `${-rnd(i + 6) * 14}s` }} />
-      ))}
+    <div className={`relative w-full overflow-hidden ${live ? 'art-live' : ''}`} style={{ containerType: 'inline-size', aspectRatio: `${W} / ${H}`, background: `linear-gradient(180deg, ${c.bg}, ${c.bg2})`, color: c.ink }}>
+      <svg viewBox={`0 0 ${W} ${H}`} className={`absolute inset-0 w-full h-full ${live ? openingClass(frame) : ''}`} aria-hidden><FrameArt frame={frame} c={c} id={id} /></svg>
+      {live && <CoverMotion frame={frame} c={c} />}
       <div className={`absolute inset-0 flex flex-col ${left ? 'items-start text-left' : 'items-center text-center'} ${live ? 'art-in' : ''}`}
         style={{ padding: `${top}cqw ${side}cqw ${bottom}cqw`, justifyContent: rays ? 'flex-start' : left ? 'space-between' : 'center' }}>
         {photo && !left ? (
           <img src={photo} alt="" className="object-cover shrink-0"
             style={{ width: rays ? '32cqw' : tight ? '25cqw' : '31cqw', height: rays ? '32cqw' : tight ? '26cqw' : frame === 'hills' ? '31cqw' : '35cqw', borderRadius: rays ? '50%' : '16cqw 16cqw 2cqw 2cqw', border: `0.8cqw solid ${c.line}` }} />
         ) : motif !== 'none' && (
-          <svg viewBox="-16 -16 32 32" className="shrink-0" style={{ width: `${pic}cqw`, height: `${pic}cqw` }} aria-hidden>
-            <MotifArt motif={motif} c={c} initials={names.map(n => n.replace(/^The\s+/i, '').charAt(0).toUpperCase())} />
-          </svg>
+          <div className="shrink-0" style={{ width: `${pic}cqw`, height: `${pic}cqw` }} aria-hidden>
+            <svg viewBox="-16 -16 32 32" className={`w-full h-full ${live ? motifClass(motif) : ''}`}>
+              <MotifArt motif={motif} c={c} initials={names.map(n => n.replace(/^The\s+/i, '').charAt(0).toUpperCase())} />
+            </svg>
+          </div>
         )}
 
         <div style={{ marginTop: left ? 0 : rays ? '9cqw' : '3cqw' }}>
@@ -71,7 +72,7 @@ export const ArtCover = ({ template: t, text, photo, live }: { template: InviteT
         <div style={{ fontFamily: t.font, fontSize: `${size}cqw`, lineHeight: isScript(t.font) ? 1.15 : 1.06, margin: '3cqw 0', maxWidth: '100%', overflowWrap: 'break-word' }}>
           {names.map((n, i) => (
             <React.Fragment key={i}>
-              {i > 0 && <p style={{ fontSize: '6.4cqw', lineHeight: 1.2, color: c.line, fontFamily: '"Playfair Display", serif', fontStyle: 'italic' }}>&amp;</p>}
+              {i > 0 && <p className={live ? 'art-amp' : undefined} style={{ fontSize: '6.4cqw', lineHeight: 1.2, color: c.line, fontFamily: '"Playfair Display", serif', fontStyle: 'italic' }}>&amp;</p>}
               <p>{n}</p>
             </React.Fragment>
           ))}

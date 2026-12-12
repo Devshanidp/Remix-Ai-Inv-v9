@@ -10,6 +10,7 @@ import { EditDetails, type EditableEvent } from './EditDetails';
 import { EventHome, PaymentModal, TemplatePicker } from './TemplateGallery';
 import { GrandEntrance, InvitationCard } from './GrandEntrance';
 import { ArtCover } from './art/ArtCover';
+import { DesignStrip } from './DesignStrip';
 import { fromEventData } from './nikah/nikahData';
 const NikahTemplate = React.lazy(() => import('./nikah/NikahTemplate'));
 
@@ -704,6 +705,19 @@ export default function App() {
       return;
     }
 
+    // /?demo=<design id> opens that design's wedding demo (used by the design row on /nikah).
+    const demoId = params.get('demo');
+    if (demoId) {
+      window.history.replaceState({}, '', window.location.pathname);
+      const template = getTemplate(demoId);
+      const wedding = EVENT_TYPES.find(e => e.id === 'wedding')!;
+      if (template.id === demoId) {
+        setSelectedEvent(wedding);
+        setScreen('templates');
+        openDemo(wedding, template);
+      }
+    }
+
     // /?create=<design id> starts a wedding invitation with that design (used by the /nikah sample page).
     const createId = params.get('create');
     if (createId) {
@@ -779,7 +793,9 @@ export default function App() {
 
   const openDemo = (event: EventType, template: InviteTemplate) => {
     setDemo({ event, template });
+    setEntranceDone(false);
     fillTestData(template.id, event.label, event.id);
+    if (template.style === 'nikah') setEventData(prev => ({ ...prev, groomName: 'Kabeer', brideName: 'Fidha', groomParents: 'Mr. & Mrs. Siddic', brideParents: 'Mr. & Mrs. Salim', schedule: '11:30 AM - Nikah, 1:00 PM - Lunch', menu: 'Malabar Biryani, Pathiri, Payasam' }));
   };
   const closeDemo = () => {
     setShowPreview(false);
@@ -1721,6 +1737,7 @@ export default function App() {
             exit={{ opacity: 0, y: '100%' }}
             transition={{ type: 'spring', bounce: 0, duration: 0.4 }}
             className={`fixed inset-0 z-50 flex flex-col overflow-hidden ${demo ? 'bg-[#f7eef1]' : 'bg-white'} ${isViewMode ? 'static min-h-screen' : ''}`}
+            style={demo && !isViewMode ? { ['--strip' as any]: '108px' } : undefined}
           >
             {/* Modal Header */}
             {!isViewMode && (
@@ -1757,7 +1774,7 @@ export default function App() {
               </div>
               </div>
             ) : (
-            <div className={`flex-1 overflow-y-auto bg-gray-50 ${demo ? 'phone-frame' : ''}`}>
+            <div key={demo ? activeTemplate.id : undefined} className={`flex-1 overflow-y-auto bg-gray-50 ${demo ? 'phone-frame' : ''}`}>
               <div className="max-w-4xl mx-auto bg-white min-h-full shadow-sm pb-20 relative">
                 
                 {/* Music Player */}
@@ -1776,6 +1793,8 @@ export default function App() {
                   <div style={{ background: activeTemplate.art!.colors.bg2, paddingBottom: has('countdown') && eventData.date ? 80 : 0 }}>
                     <div className="max-w-[480px] mx-auto">
                       <ArtCover
+                        // Curtain designs start their movement once the curtain is open.
+                        key={`${activeTemplate.id}-${entranceDone}`}
                         live
                         template={activeTemplate}
                         photo={eventData.bannerImage || undefined}
@@ -1807,7 +1826,7 @@ export default function App() {
                   <img 
                     src={previewBanner} 
                     alt="Hero" 
-                    className={`absolute inset-0 w-full h-full object-cover ${darkHero ? '' : 'opacity-40 blur-[2px]'}`}
+                    className={`art-zoom absolute inset-0 w-full h-full object-cover ${darkHero ? '' : 'opacity-40 blur-[2px]'}`}
                   />
                   <div className={`absolute inset-0 ${darkHero ? 'bg-gradient-to-b from-black/20 via-black/40 to-black/75' : 'bg-gradient-to-b from-white/40 to-white/80'}`}></div>
                   
@@ -2255,7 +2274,7 @@ export default function App() {
 
             {/* Floating Map Button */}
             {eventData.location && activeTemplate.layout !== 'cloud-nikah' ? (
-              <div className={`absolute right-6 z-40 flex flex-col gap-3 ${!isViewMode ? 'bottom-28' : 'bottom-6'}`}>
+              <div className={`absolute right-6 z-40 flex flex-col gap-3 ${!isViewMode ? 'bottom-28' : 'bottom-6'}`} style={{ marginBottom: 'var(--strip, 0px)' }}>
                 {eventData.location && (
                   <button
                     onClick={() => setShowMapModal(true)}
@@ -2269,6 +2288,9 @@ export default function App() {
             ) : null}
 
             {/* Demo Action Bar */}
+            {!isViewMode && demo && (
+              <DesignStrip style={activeTemplate.style} selectedId={activeTemplate.id} names={[eventData.groomName, eventData.brideName].filter(Boolean)} onPick={t => openDemo(demo.event, t)} />
+            )}
             {!isViewMode && demo && (
               <div className="border-t border-gray-100 bg-white shrink-0 flex items-center justify-between gap-3 px-4 md:px-6 py-3 shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
                 <button onClick={closeDemo} className="bg-gray-100 text-gray-800 px-4 md:px-5 py-3 rounded-full font-bold hover:bg-gray-200 transition-colors flex items-center gap-2">

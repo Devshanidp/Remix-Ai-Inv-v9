@@ -248,7 +248,7 @@ export const FrameArt = ({ frame, c, id }: { frame: Frame; c: Palette; id: strin
       </g>;
     case 'rays':
       return <g>
-        {range(36).map(i => { const a = rad(i * 10), b = rad(i * 10 + 5); return <path key={i} d={`M50 37 L${50 + Math.cos(a) * 180} ${37 + Math.sin(a) * 180} L${50 + Math.cos(b) * 180} ${37 + Math.sin(b) * 180}Z`} fill={c.b} opacity="0.32" />; })}
+        <g className="art-rays">{range(36).map(i => { const a = rad(i * 10), b = rad(i * 10 + 5); return <path key={i} d={`M50 37 L${50 + Math.cos(a) * 180} ${37 + Math.sin(a) * 180} L${50 + Math.cos(b) * 180} ${37 + Math.sin(b) * 180}Z`} fill={c.b} opacity="0.32" />; })}</g>
         <circle cx="50" cy="37" r="21" fill={c.bg} /><circle cx="50" cy="37" r="21" {...line} strokeWidth="0.5" /><circle cx="50" cy="37" r="23" {...line} strokeWidth="0.25" strokeDasharray="0.6 1.4" />
         <rect x="5" y="5" width="90" height="160" {...line} strokeWidth="0.45" />
       </g>;
