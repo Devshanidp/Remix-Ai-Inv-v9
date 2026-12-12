@@ -3,7 +3,6 @@ import { TEMPLATES, type DesignStyle, type InviteTemplate } from './templates';
 import { ArtCover } from './art/ArtCover';
 
 // Row of small covers under a design demo, to jump straight to another design of the same style.
-// Its height (108px) is also used by the --strip variable in index.css.
 export const DesignStrip = ({ style, selectedId, names, onPick }: {
   style?: DesignStyle; selectedId: string; names: string[]; onPick: (t: InviteTemplate) => void;
 }) => {

@@ -1,16 +1,17 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Send, Image as ImageIcon, Upload, Eye, X, Check, MapPin, Calendar, Share2, Copy, Users, Wand2, Settings, Pencil, Music, Play, Pause, UtensilsCrossed, ArrowLeft } from 'lucide-react';
+import { Send, Image as ImageIcon, Upload, Eye, X, Check, MapPin, Calendar, Share2, Copy, Users, Wand2, Settings, Pencil, Music, Play, Pause, UtensilsCrossed } from 'lucide-react';
 import { db, ensureUser, currentUid } from './firebase';
 import { doc, setDoc, getDoc, collection, addDoc, onSnapshot, updateDoc } from 'firebase/firestore';
-import { getTemplate, templateStyle, DEFAULT_TEMPLATE_ID, SAMPLE_COUPLE, TIERS, tierPrice, tierSections, nextStepFor, type Section, type EventType, type InviteTemplate } from './templates';
+import { getTemplate, templateStyle, DEFAULT_TEMPLATE_ID, TIERS, tierPrice, tierSections, nextStepFor, type Section, type EventType, type InviteTemplate } from './templates';
 import { peopleFor, displayNames } from './people';
 import { EVENT_TYPES } from './templates';
 import { EditDetails, type EditableEvent } from './EditDetails';
 import { EventHome, PaymentModal, TemplatePicker } from './TemplateGallery';
 import { GrandEntrance, InvitationCard } from './GrandEntrance';
 import { ArtCover } from './art/ArtCover';
-import { DesignStrip } from './DesignStrip';
+import { DemoPage } from './DemoPage';
+import { demoData } from './demoCouples';
 import { fromEventData } from './nikah/nikahData';
 const NikahTemplate = React.lazy(() => import('./nikah/NikahTemplate'));
 
@@ -716,8 +717,20 @@ export default function App() {
       if (template.id === demoId) {
         setSelectedEvent(wedding);
         setScreen('templates');
-        openDemo(wedding, template);
+        setDemo({ event: wedding, template });
       }
+    }
+
+    // /?show=<design id>&event=<occasion>&c=<couple> is the bare guest view inside the demo phone (see DemoPage).
+    const showId = params.get('show');
+    if (showId) {
+      const template = getTemplate(showId);
+      const event = EVENT_TYPES.find(e => e.id === params.get('event')) || EVENT_TYPES.find(e => e.id === 'wedding')!;
+      setIsViewMode(true);
+      setDemo({ event, template });
+      fillTestData(template.id, event.label, event.id);
+      const sample = demoData(event.id, template.style, Number(params.get('c')) || 0);
+      setEventData(prev => ({ ...prev, ...sample }));
     }
 
     // /?create=<design id> starts a wedding invitation with that design (used by the /nikah sample page).
@@ -793,22 +806,10 @@ export default function App() {
     setShowPreview(true);
   };
 
-  const openDemo = (event: EventType, template: InviteTemplate) => {
-    setDemo({ event, template });
-    setEntranceDone(false);
-    fillTestData(template.id, event.label, event.id);
-    const sample = template.style && peopleFor(event.id).parents ? SAMPLE_COUPLE[template.style] : undefined;
-    if (sample) setEventData(prev => ({ ...prev, ...sample.data, groomName: sample.p1, brideName: sample.p2 }));
-  };
-  const closeDemo = () => {
-    setShowPreview(false);
-    setDemo(null);
-    setEventData(BLANK_EVENT);
-  };
   const createFromDemo = () => {
     if (!demo) return;
     const { event, template } = demo;
-    closeDemo();
+    setDemo(null);
     startChat(event, template);
   };
 
@@ -1407,7 +1408,12 @@ export default function App() {
   if (!isViewMode && screen === 'home') {
     return <EventHome onSelect={(ev) => { setSelectedEvent(ev); setScreen('templates'); }} />;
   }
-  if (!isViewMode && screen === 'templates' && selectedEvent && !demo) {
+  if (!isViewMode && demo) {
+    return (
+      <DemoPage template={demo.template} eventType={demo.event.id} onPick={template => setDemo({ ...demo, template })} onCreate={createFromDemo} onClose={() => setDemo(null)} />
+    );
+  }
+  if (!isViewMode && screen === 'templates' && selectedEvent) {
     return (
       <div className="min-h-screen bg-[#fffdfc]">
         <TemplatePicker
@@ -1415,7 +1421,7 @@ export default function App() {
           eventType={selectedEvent.id}
           onBack={() => setScreen('home')}
           backLabel="All occasions"
-          onSelect={(t) => openDemo(selectedEvent, t)}
+          onSelect={(t) => setDemo({ event: selectedEvent, template: t })}
         />
       </div>
     );
@@ -1745,17 +1751,14 @@ export default function App() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: '100%' }}
             transition={{ type: 'spring', bounce: 0, duration: 0.4 }}
-            className={`fixed inset-0 z-50 flex flex-col overflow-hidden ${demo ? 'bg-[#f7eef1]' : 'bg-white'} ${isViewMode ? 'static min-h-screen' : ''}`}
-            style={demo && !isViewMode ? { ['--strip' as any]: '108px' } : undefined}
+            className={`fixed inset-0 z-50 flex flex-col overflow-hidden bg-white ${isViewMode ? 'static min-h-screen' : ''}`}
           >
             {/* Modal Header */}
             {!isViewMode && (
               <div className="h-16 border-b border-gray-100 flex items-center justify-between px-6 bg-white shrink-0">
-                <h2 className="font-bold text-gray-800 text-lg">{demo ? `${demo.template.name} · Demo` : 'Website Preview'}</h2>
+                <h2 className="font-bold text-gray-800 text-lg">Website Preview</h2>
                 <button 
-                  onClick={() => {
-                    if (demo) closeDemo(); else setShowPreview(false);
-                  }}
+                  onClick={() => setShowPreview(false)}
                   className="p-2 hover:bg-gray-100 rounded-full transition-colors"
                 >
                   <X size={24} className="text-gray-600" />
@@ -1765,7 +1768,7 @@ export default function App() {
 
             {/* Generated Website Content */}
             {activeTemplate.layout === 'cloud-nikah' ? (
-              <div className={isViewMode ? 'flex-1 flex flex-col' : `nk-contain flex-1 min-h-0 flex flex-col overflow-hidden ${demo ? 'phone-frame' : ''}`}>
+              <div className={isViewMode ? 'flex-1 flex flex-col' : 'nk-contain flex-1 min-h-0 flex flex-col overflow-hidden'}>
               <div className={`flex-1 overflow-y-auto ${isViewMode ? '' : 'min-h-0'}`}>
                 <React.Suspense fallback={null}>
                   <NikahTemplate
@@ -1783,7 +1786,7 @@ export default function App() {
               </div>
               </div>
             ) : (
-            <div key={demo ? activeTemplate.id : undefined} className={`flex-1 overflow-y-auto bg-gray-50 ${demo ? 'phone-frame' : ''} ${coverOnly ? 'flex flex-col' : ''}`} style={coverOnly ? { background: `linear-gradient(${activeTemplate.art!.colors.bg} 50%, ${activeTemplate.art!.colors.bg2} 50%)` } : undefined}>
+            <div className={`flex-1 overflow-y-auto bg-gray-50 ${coverOnly ? 'flex flex-col' : ''}`} style={coverOnly ? { background: `linear-gradient(${activeTemplate.art!.colors.bg} 50%, ${activeTemplate.art!.colors.bg2} 50%)` } : undefined}>
               <div className={`max-w-4xl w-full mx-auto min-h-full relative ${coverOnly ? 'my-auto' : 'bg-white shadow-sm pb-20'}`}>
                 
                 {/* Music Player */}
@@ -2287,7 +2290,7 @@ export default function App() {
 
             {/* Floating Map Button */}
             {eventData.location && activeTemplate.layout !== 'cloud-nikah' ? (
-              <div className={`${isViewMode ? 'fixed' : 'absolute'} right-3 md:right-6 z-40 flex flex-col gap-3 ${!isViewMode ? 'bottom-28' : 'bottom-6'}`} style={{ marginBottom: 'var(--strip, 0px)' }}>
+              <div className={`${isViewMode ? 'fixed' : 'absolute'} right-3 md:right-6 z-40 flex flex-col gap-3 ${!isViewMode ? 'bottom-28' : 'bottom-6'}`}>
                 {eventData.location && (
                   <button
                     onClick={() => setShowMapModal(true)}
@@ -2300,23 +2303,8 @@ export default function App() {
               </div>
             ) : null}
 
-            {/* Demo Action Bar */}
-            {!isViewMode && demo && (
-              <DesignStrip style={activeTemplate.style} selectedId={activeTemplate.id} names={[eventData.groomName, eventData.brideName].filter(Boolean)} onPick={t => openDemo(demo.event, t)} />
-            )}
-            {!isViewMode && demo && (
-              <div className="border-t border-gray-100 bg-white shrink-0 flex items-center justify-between gap-3 px-4 md:px-6 py-3 shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
-                <button onClick={closeDemo} className="bg-gray-100 text-gray-800 px-4 md:px-5 py-3 rounded-full font-bold hover:bg-gray-200 transition-colors flex items-center gap-2">
-                  <ArrowLeft size={18} /> <span className="hidden sm:inline">Back to designs</span>
-                </button>
-                <button onClick={createFromDemo} className="flex-1 sm:flex-none bg-[var(--accent)] text-white px-5 md:px-7 py-3 rounded-full font-bold hover:brightness-110 transition flex items-center justify-center gap-2 shadow-md">
-                  <Wand2 size={18} /> Create &amp; invite yours
-                </button>
-              </div>
-            )}
-
             {/* Action Bar */}
-            {!isViewMode && !demo && (
+            {!isViewMode && (
               <div className="h-20 border-t border-gray-100 bg-white shrink-0 flex items-center justify-between px-6 shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
                 <div className="flex items-center gap-3">
                   {rsvps.length > 0 && (
