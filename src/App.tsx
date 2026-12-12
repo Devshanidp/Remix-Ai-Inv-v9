@@ -2442,6 +2442,17 @@ export default function App() {
         )}
       </AnimatePresence>
 
+      {/* Creator reopening their own shared link (same browser). Guests never get this. */}
+      {isViewMode && isCreator && showPreview && !showEditDetails && (
+        <button
+          onClick={() => setShowEditDetails(true)}
+          className="fixed left-4 z-[70] bg-[var(--accent)] text-white pl-4 pr-5 py-2.5 rounded-full font-bold hover:bg-[var(--accent-dark)] transition-colors flex items-center gap-2 shadow-lg"
+          style={{ top: 'calc(16px + env(safe-area-inset-top))' }}
+        >
+          <Pencil size={18} /> Edit
+        </button>
+      )}
+
       {/* Edit all details, from the preview */}
       <AnimatePresence>
         {showEditDetails && (
