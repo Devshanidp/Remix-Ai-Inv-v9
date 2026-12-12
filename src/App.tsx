@@ -9,6 +9,7 @@ import { EVENT_TYPES } from './templates';
 import { EditDetails, type EditableEvent } from './EditDetails';
 import { EventHome, PaymentModal, TemplatePicker } from './TemplateGallery';
 import { GrandEntrance, InvitationCard } from './GrandEntrance';
+import { ArtCover } from './art/ArtCover';
 import { fromEventData } from './nikah/nikahData';
 const NikahTemplate = React.lazy(() => import('./nikah/NikahTemplate'));
 
@@ -1405,10 +1406,10 @@ export default function App() {
   const darkHero = activeTemplate.hero === 'dark';
   const sections = tierSections(activeTemplate.tier);
   const has = (sec: Section) => sections.includes(sec);
-  const previewBanner = eventData.bannerImage || activeTemplate.image || DEFAULT_WEDDING_IMAGES.banner;
   const people = peopleFor(eventData.eventType);
   const eventImage = EVENT_TYPES.find(e => e.id === eventData.eventType)?.image;
   const weddingStyle = people === peopleFor('wedding');
+  const previewBanner = eventData.bannerImage || (weddingStyle ? '' : eventImage) || activeTemplate.image || DEFAULT_WEDDING_IMAGES.banner;
   const previewGroomPhoto = eventData.groomPhoto || (weddingStyle ? DEFAULT_WEDDING_IMAGES.groom : eventImage || activeTemplate.image);
   const previewBridePhoto = eventData.bridePhoto || (weddingStyle ? DEFAULT_WEDDING_IMAGES.bride : eventImage || activeTemplate.image);
   const previewGalleryPhotos = eventData.galleryPhotos.length > 0 ? eventData.galleryPhotos : DEFAULT_WEDDING_IMAGES.gallery;
@@ -1771,7 +1772,26 @@ export default function App() {
                 )}
 
                 {/* Hero Section */}
-                {activeTemplate.hero === 'card' ? (
+                {activeTemplate.hero === 'art' ? (
+                  <div style={{ background: activeTemplate.art!.colors.bg2, paddingBottom: has('countdown') && eventData.date ? 80 : 0 }}>
+                    <div className="max-w-[480px] mx-auto">
+                      <ArtCover
+                        live
+                        template={activeTemplate}
+                        photo={eventData.bannerImage || undefined}
+                        text={{
+                          names: [eventData.groomName || people.p1, ...(people.couple ? [eventData.brideName || people.p2 || ''] : [])],
+                          top: people.cardTop,
+                          occasion: eventData.occasion || 'Celebration',
+                          wedding: people.parents,
+                          date: eventData.date ? new Date(`${eventData.date}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Save the Date',
+                          time: eventData.time ? new Date(`2000-01-01T${eventData.time}`).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '',
+                          venue: eventData.location,
+                        }}
+                      />
+                    </div>
+                  </div>
+                ) : activeTemplate.hero === 'card' ? (
                   <InvitationCard
                     template={activeTemplate}
                     groomName={eventData.groomName}

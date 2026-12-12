@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { ART_TEMPLATES, type Frame, type Motif, type Palette } from './art/artTemplates';
 
 export type Tier = 'luxury' | 'premium' | 'standard' | 'basic';
 
@@ -15,7 +16,9 @@ export interface InviteTemplate {
   font: string;
   // 'dark' = full photo cover with light text; 'light' = soft faded cover;
   // 'card' = pastel invitation card inside a floral arch.
-  hero: 'light' | 'dark' | 'card';
+  // 'art' = illustrated cover drawn from `art` (see src/art).
+  hero: 'light' | 'dark' | 'card' | 'art';
+  art?: { frame: Frame; motif: Motif; colors: Palette };
   // 'curtain' = guests tap a bow and satin curtains open before the invite shows.
   entrance?: 'curtain';
   // Colours for card / curtain designs.
@@ -27,13 +30,28 @@ export interface InviteTemplate {
   topPick?: boolean;
 }
 
-export type DesignStyle = 'nikah' | 'hindu' | 'christian' | 'classic';
+export type DesignStyle = 'nikah' | 'hindu' | 'christian' | 'classic' | 'haldi' | 'birthday' | 'baby' | 'home';
 export const DESIGN_STYLES: { id: DesignStyle; label: string }[] = [
   { id: 'nikah', label: 'Nikah' },
   { id: 'hindu', label: 'Hindu' },
   { id: 'christian', label: 'Christian' },
-  { id: 'classic', label: 'Classic & modern' },
+  { id: 'classic', label: 'Classic' },
+  { id: 'haldi', label: 'Haldi' },
+  { id: 'birthday', label: 'Birthday' },
+  { id: 'baby', label: 'Baby shower' },
+  { id: 'home', label: 'Housewarming' },
 ];
+
+// Which design styles suit each occasion; an occasion's own style comes first.
+const EVENT_STYLES: Record<string, DesignStyle[]> = {
+  haldi: ['haldi', 'hindu', 'classic'],
+  birthday: ['birthday', 'classic'],
+  babyshower: ['baby', 'classic'],
+  housewarming: ['home', 'classic'],
+  other: ['classic', 'birthday', 'home', 'nikah', 'hindu', 'christian'],
+};
+export const stylesFor = (eventType?: string): DesignStyle[] =>
+  EVENT_STYLES[eventType || ''] || ['nikah', 'hindu', 'christian', 'classic'];
 
 export interface EventType {
   id: string;
@@ -117,6 +135,9 @@ export const TEMPLATES: InviteTemplate[] = [
   { id: 'pure-white', name: 'Pure White', tier: 'basic', tagline: 'Clean and calm', image: img('1470290378698-263fa7ca60ab', 1200), accent: '#6b7280', accentDark: '#4b5563', accentSoft: '#f3f4f6', font: FONTS.system, hero: 'light', style: 'classic' },
   { id: 'simple-rings', name: 'Simple Rings', tier: 'basic', tagline: 'Minimal and warm', image: img('1465495976277-4387d4b0b4c6', 1200), accent: '#b07d62', accentDark: '#8f644d', accentSoft: '#f7f0ec', font: FONTS.lora, hero: 'light', style: 'classic' },
   { id: 'bouquet', name: 'Bouquet', tier: 'basic', tagline: 'A pop of colour', image: img('1457089328109-e5d9bd499191', 1200), accent: '#c2415d', accentDark: '#9e344b', accentSoft: '#fcedf0', font: FONTS.system, hero: 'light', style: 'hindu' },
+
+  // Illustrated designs
+  ...ART_TEMPLATES,
 ];
 
 export const DEFAULT_TEMPLATE_ID = 'blush-classic';

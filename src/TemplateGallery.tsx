@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowLeft, ArrowRight, BadgeCheck, Check, Heart, Mail, PencilLine, Plus, Search, ShieldCheck, Star, X } from 'lucide-react';
-import { DESIGN_STYLES, EVENT_TYPES, TEMPLATES, TIERS, TIER_FEATURES, tierIncludes, tierPrice, PAYMENTS_ENABLED, type DesignStyle, type EventType, type InviteTemplate, type Tier } from './templates';
+import { DESIGN_STYLES, stylesFor, EVENT_TYPES, TEMPLATES, TIERS, TIER_FEATURES, tierIncludes, tierPrice, PAYMENTS_ENABLED, type DesignStyle, type EventType, type InviteTemplate, type Tier } from './templates';
 import { FloralArch, sceneColors } from './GrandEntrance';
 import { peopleFor, type People } from './people';
+import { ArtCover } from './art/ArtCover';
 
 
 export const EventHome = ({ onSelect }: { onSelect: (event: EventType) => void }) => (
@@ -97,7 +98,15 @@ export const EventHome = ({ onSelect }: { onSelect: (event: EventType) => void }
 
 // Tall phone-shaped cover of a design, drawn with the template's own photo, colours and font.
 const BISMILLAH_AR = 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ';
-const DesignCover = ({ t, p, occasion }: { t: InviteTemplate; p: People; occasion: string }) => {
+const DesignCover = ({ t, p, occasion, photo }: { t: InviteTemplate; p: People; occasion: string; photo?: string }) => {
+  if (t.hero === 'art') {
+    return (
+      <div className="relative rounded-[26px] overflow-hidden shadow-[0_10px_30px_rgba(60,20,30,0.12)]">
+        <ArtCover template={t} text={{ names: p.couple ? [p.p2Ex || '', p.p1Ex] : [p.p1Ex], top: p.cardTop, occasion, wedding: p.parents, date: '12 December 2026' }} />
+        {t.entrance === 'curtain' && <span className="absolute bottom-2 left-1/2 -translate-x-1/2 text-[10px] font-bold bg-white/90 rounded-full px-2.5 py-1 whitespace-nowrap" style={{ color: t.accentDark }}>🎀 Curtain opening</span>}
+      </div>
+    );
+  }
   const nikah = t.style === 'nikah';
   const names = p.couple ? [p.p2Ex || '', p.p1Ex] : [p.p1Ex];
   const light = t.layout === 'cloud-nikah' || t.hero !== 'dark';
@@ -109,9 +118,9 @@ const DesignCover = ({ t, p, occasion }: { t: InviteTemplate; p: People; occasio
       ? 'linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,.15) 40%,rgba(0,0,0,.25) 60%,rgba(0,0,0,.8) 100%)'
       : `linear-gradient(180deg,${t.accentSoft}f2 0%,${t.accentSoft}b3 30%,${t.accentSoft}33 50%,${t.accentSoft}e6 72%,${t.accentSoft} 100%)`;
   return (
-    <div className="relative aspect-[9/15] rounded-[26px] overflow-hidden shadow-[0_10px_30px_rgba(60,20,30,0.12)]"
+    <div className="relative aspect-[10/17] rounded-[26px] overflow-hidden shadow-[0_10px_30px_rgba(60,20,30,0.12)]"
       style={t.hero === 'card' ? { background: `linear-gradient(180deg, ${sceneColors(t).from}, ${sceneColors(t).to})` } : { background: t.accentSoft }}>
-      <img src={t.image} alt="" loading="lazy" className={`absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 ${t.hero === 'card' ? 'opacity-25' : ''}`} />
+      <img src={photo || t.image} alt="" loading="lazy" className={`absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 ${t.hero === 'card' ? 'opacity-25' : ''}`} />
       {t.hero === 'card' ? <FloralArch template={t} /> : <div className="absolute inset-0" style={{ background: overlay }} />}
       {t.layout === 'cloud-nikah' && <div className="absolute inset-3 rounded-[18px] border pointer-events-none" style={{ borderColor: 'rgba(195,161,91,.7)' }} />}
       <div className="absolute inset-0 flex flex-col items-center text-center px-3 md:px-5 pt-12 md:pt-16 pb-4 md:pb-6" style={{ color: ink }}>
@@ -165,8 +174,14 @@ export const TemplatePicker = ({
   const wedding = !!people.parents && people.couple;
   const q = search.trim().toLowerCase();
   // Signature (luxury) first, top picks first within a tier.
-  const rank = (t: InviteTemplate) => TIERS.findIndex(x => x.id === t.tier) * 2 + (t.topPick ? 0 : 1);
-  const pool = [...TEMPLATES].sort((a, b) => rank(a) - rank(b))
+  const styles = stylesFor(eventType);
+  // Occasions with their own designs show those before the other styles.
+  const own = wedding && styles[0] === 'nikah' ? null : styles[0];
+  const rank = (t: InviteTemplate) => (own && t.style !== own ? 100 : 0) + (eventPhoto && t.hero !== 'art' ? 50 : 0) + TIERS.findIndex(x => x.id === t.tier) * 2 + (t.topPick ? 0 : 1);
+  // Photo designs use wedding pictures, so other occasions get their own photo and see these last.
+  const eventPhoto = people.parents ? undefined : EVENT_TYPES.find(e => e.id === eventType)?.image;
+  const available = TEMPLATES.filter(t => styles.includes(t.style || 'classic'));
+  const pool = [...available].sort((a, b) => rank(a) - rank(b))
     .filter(t => !q || `${t.name} ${t.tagline} ${t.style}`.toLowerCase().includes(q));
   const designs = pool.filter(t => (tier === 'all' || t.tier === tier) && (style === 'all' || t.style === style));
   const styleCount = (s: DesignStyle) => pool.filter(t => t.style === s && (tier === 'all' || t.tier === tier)).length;
@@ -184,7 +199,7 @@ export const TemplatePicker = ({
           </button>
         )}
         <h1 className="text-[40px] leading-[1.05] md:text-7xl text-[#5e1526] font-['Playfair_Display',serif] font-medium tracking-tight">
-          {TEMPLATES.length} designs for <em className="font-normal">your</em> {wedding ? 'celebration' : eventLabel.toLowerCase()}.
+          {available.length} designs for <em className="font-normal">your</em> {wedding ? 'celebration' : eventLabel.toLowerCase()}.
         </h1>
         <div className="flex items-center gap-3 mt-6 text-[#b08a43]"><span className="h-px w-12 bg-current" /><span className="text-xs">◆</span><span className="h-px w-12 bg-current" /></div>
         <p className="text-[#6d5a5f] text-lg md:text-2xl mt-5 max-w-3xl leading-relaxed font-light">
@@ -195,7 +210,7 @@ export const TemplatePicker = ({
         <div className="flex items-center gap-3 mt-10 md:mt-14">
           <div className="flex gap-3 overflow-x-auto no-scrollbar flex-1 pb-1">
             <button className={chip(style === 'all')} onClick={() => setStyle('all')}>All <span className="opacity-70 ml-1">{pool.filter(t => tier === 'all' || t.tier === tier).length}</span></button>
-            {DESIGN_STYLES.map(s => styleCount(s.id) > 0 && (
+            {styles.map(id => DESIGN_STYLES.find(s => s.id === id)!).map(s => styleCount(s.id) > 0 && (
               <button key={s.id} className={chip(style === s.id)} onClick={() => setStyle(s.id)}>{s.label} <span className="opacity-60 ml-1">{styleCount(s.id)}</span></button>
             ))}
           </div>
@@ -260,9 +275,9 @@ export const TemplatePicker = ({
               return (
                 <motion.button key={t.id} type="button" onClick={() => onSelect(t)}
                   initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 8) * 0.04 }}
-                  className="group text-left focus:outline-none">
+                  className="group self-start text-left focus:outline-none">
                   <div className={`relative rounded-[26px] transition-transform duration-300 group-hover:-translate-y-1.5 ${selected ? 'ring-2 ring-[#5e1526] ring-offset-4' : ''}`}>
-                    <DesignCover t={t} p={people} occasion={eventLabel} />
+                    <DesignCover t={t} p={people} occasion={eventLabel} photo={eventPhoto} />
                     <div className="absolute top-2.5 left-2.5 right-2.5 md:top-3 md:left-3 flex flex-wrap items-start gap-1.5">
                       {t.topPick && <span className="inline-flex items-center gap-1.5 bg-white/95 rounded-full px-2 md:px-3 py-1 md:py-1.5 text-[10px] md:text-sm font-medium text-[#2a1a1f] shadow-sm"><Star size={12} className="fill-[#b08a43] text-[#b08a43]" /> Top pick</span>}
                       {t.tier === 'luxury' && <span className="bg-[#5e1526] text-white rounded-full px-2 md:px-3 py-1 md:py-1.5 text-[10px] md:text-sm font-medium shadow-sm">Signature</span>}
