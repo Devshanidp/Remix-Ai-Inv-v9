@@ -10,7 +10,8 @@ export type Motif =
   | 'crescent' | 'lantern' | 'mosque' | 'star8' | 'mandala' | 'lotus' | 'diya' | 'kalash' | 'peacock'
   | 'cross' | 'church' | 'bells' | 'rings' | 'candle' | 'rose' | 'sprig' | 'monogram' | 'heart'
   | 'cake' | 'balloon' | 'crown' | 'gift' | 'teddy' | 'moon' | 'rainbow' | 'bottle' | 'pram'
-  | 'house' | 'key' | 'door' | 'sun' | 'marigold' | 'bowl' | 'glasses' | 'none';
+  | 'house' | 'key' | 'door' | 'sun' | 'marigold' | 'bowl' | 'glasses'
+  | 'om' | 'elephant' | 'gopuram' | 'dove' | 'lily' | 'book' | 'none';
 
 export interface Palette {
   bg: string; bg2: string;    // paper, top to bottom
@@ -140,6 +141,49 @@ const ROWS: Row[] = [
   ['Plum Mandala', S, 'hindu', 'Evening plum and rose gold', 'band', 'mandala', 'plum', 'cinzel'],
   ['Simple Diya', B, 'hindu', 'A single lamp, clean lines', 'line', 'diya', 'crimson', 'cormorant'],
   ['Kasavu', B, 'hindu', 'Kerala cream with a gold border', 'band', 'lotus', 'ivory', 'marcellus'],
+  ['Om Shubh', B, 'hindu', 'Golden Om on ivory', 'line', 'om', 'ivory', 'cormorant'],
+  ['Little Elephant', B, 'hindu', 'Festive elephant in pink', 'scallop', 'elephant', 'candy', 'rozha'],
+  ['Tulsi Leaf', B, 'hindu', 'Fresh green leaves and lamp', 'sprigs', 'diya', 'sage', 'marcellus'],
+  ['Temple Bell', B, 'hindu', 'Temple bells on sandstone', 'arch', 'bells', 'sand', 'cinzel'],
+  ['Turmeric Thread', B, 'hindu', 'Turmeric yellow and kalash', 'band', 'kalash', 'marigold', 'marcellus'],
+  ['Peacock Note', B, 'hindu', 'A single peacock feather', 'line', 'peacock', 'peacock', 'italiana'],
+  ['Maroon Simple', B, 'hindu', 'Gold Om on deep maroon', 'deco', 'om', 'maroon', 'cormorant'],
+  ['Lotus Line', B, 'hindu', 'Lotus on clean white', 'line', 'lotus', 'mono', 'parisienne'],
+  ['Saffron Steps', B, 'hindu', 'Temple tower in saffron', 'arch', 'gopuram', 'saffron', 'playfair'],
+  ['Jasmine White', B, 'hindu', 'Soft flowers and two rings', 'corners', 'rings', 'ivory', 'vibes'],
+
+  ['Gopuram Gold', S, 'hindu', 'Temple tower between pillars', 'temple', 'gopuram', 'ivory', 'cinzel'],
+  ['Crimson Toran', S, 'hindu', 'Flower strings and Om', 'garland', 'om', 'crimson', 'marcellus'],
+  ['Elephant Parade', S, 'hindu', 'Elephant under a teal arch', 'arch', 'elephant', 'teal', 'playfair'],
+  ['Lilac Lotus', S, 'hindu', 'Lotus and lavender flowers', 'corners', 'lotus', 'lilac', 'vibes'],
+  ['Banana Grove', S, 'hindu', 'South Indian green and gold', 'sprigs', 'kalash', 'jungle', 'cormorant'],
+  ['Rose Mandala', S, 'hindu', 'Mandala in antique rose', 'scallop', 'mandala', 'rosewood', 'pinyon'],
+  ['Deepam', S, 'hindu', 'Lamp with golden rays', 'rays', 'diya', 'marigold', 'rozha'],
+  ['Navy Mandala', S, 'hindu', 'Gold mandala on navy', 'deco', 'mandala', 'navy', 'marcellus'],
+  ['Terracotta Temple', S, 'hindu', 'Earthy pillars and lamp', 'temple', 'diya', 'terra', 'cormorant'],
+  ['Feather Garden', S, 'hindu', 'Peacock feather in flowers', 'wreath', 'peacock', 'mint', 'parisienne'],
+
+  ['Madurai Evening', P, 'hindu', 'Temple tower under stars', 'stars', 'gopuram', 'night', 'cinzel'],
+  ['Rajwada Elephant', P, 'hindu', 'Royal elephant, palace arch', 'mughal', 'elephant', 'crimson', 'rozha'],
+  ['Golden Kalash', P, 'hindu', 'Kalash in rays of light', 'rays', 'kalash', 'saffron', 'playfair'],
+  ['Emerald Temple', P, 'hindu', 'Green and gold pillars', 'temple', 'lotus', 'emerald', 'cormorant'],
+  ['Pink Haveli', P, 'hindu', 'Blush palace arch and lotus', 'mughal', 'lotus', 'blush', 'pinyon'],
+  ['Marigold Mandap', P, 'hindu', 'Marigold strings and kalash', 'garland', 'kalash', 'marigold', 'rozha'],
+  ['Om Lattice', P, 'hindu', 'Maroon lattice, gold Om', 'jali', 'om', 'maroon', 'marcellus'],
+  ['Wine Wreath', P, 'hindu', 'Wine flowers round a lamp', 'wreath', 'diya', 'wine', 'parisienne'],
+  ['Peacock Bloom', P, 'hindu', 'Teal flowers and feather', 'corners', 'peacock', 'teal', 'vibes'],
+  ['Noir Mandala', P, 'hindu', 'Gold mandala on black', 'jali', 'mandala', 'noir', 'italiana'],
+
+  ['Mysore Palace', L, 'hindu', 'Maroon palace, royal elephant', 'mughal', 'elephant', 'maroon', 'cormorant'],
+  ['Lotus Curtain', L, 'hindu', 'Pink curtains open to a lotus', 'wreath', 'lotus', 'blush', 'vibes', 'curtain'],
+  ['Tirupati Gold', L, 'hindu', 'Black and gold temple', 'temple', 'gopuram', 'noir', 'cinzel'],
+  ['Peacock Curtain', L, 'hindu', 'Teal curtains, peacock feather', 'mughal', 'peacock', 'teal', 'playfair', 'curtain'],
+  ['Sapphire Mandap', L, 'hindu', 'Navy pillars, gold kalash', 'temple', 'kalash', 'navy', 'cormorant'],
+  ['Royal Toran', L, 'hindu', 'Plum with strings of flowers', 'garland', 'elephant', 'plum', 'rozha'],
+  ['Saffron Curtain', L, 'hindu', 'Saffron curtains and golden Om', 'garland', 'om', 'saffron', 'marcellus', 'curtain'],
+  ['Emerald Haveli', L, 'hindu', 'Dark green arch and lamp', 'mughal', 'diya', 'emerald', 'playfair'],
+  ['Starlit Mandap', L, 'hindu', 'Mandala among gold stars', 'stars', 'mandala', 'plum', 'italiana'],
+  ['Ivory Temple', L, 'hindu', 'Ivory curtains, temple pillars', 'temple', 'om', 'ivory', 'pinyon', 'curtain'],
 
   // ---- Christian
   ['Cathedral Light', L, 'christian', 'Stained glass window', 'gothic', 'cross', 'lilac', 'cormorant', 'top'],
@@ -149,6 +193,49 @@ const ROWS: Row[] = [
   ['Simple Cross', B, 'christian', 'White, quiet and sacred', 'line', 'cross', 'mono', 'cormorant'],
   ['Olive Branch', B, 'christian', 'Peaceful olive leaves', 'sprigs', 'cross', 'olive', 'marcellus'],
   ['Candlelight', B, 'christian', 'Warm light on ivory', 'arch', 'candle', 'sand', 'parisienne'],
+  ['White Dove', B, 'christian', 'A dove on clean white', 'line', 'dove', 'mono', 'parisienne'],
+  ['Little Chapel', B, 'christian', 'Small chapel, blue arch', 'arch', 'church', 'dusty', 'cormorant'],
+  ['Lily Note', B, 'christian', 'White lily and green leaves', 'sprigs', 'lily', 'sage', 'pinyon'],
+  ['Holy Book', B, 'christian', 'Open Bible on warm paper', 'line', 'book', 'sand', 'marcellus'],
+  ['Blue Bells', B, 'christian', 'Bells on powder blue', 'scallop', 'bells', 'dusty', 'vibes'],
+  ['Navy Cross', B, 'christian', 'Gold cross on navy', 'line', 'cross', 'navy', 'cinzel'],
+  ['Blush Dove', B, 'christian', 'Dove under a pink arch', 'arch', 'dove', 'blush', 'cormorant'],
+  ['Golden Band', B, 'christian', 'Two rings, gold border', 'band', 'rings', 'ivory', 'italiana'],
+  ['Peach Candle', B, 'christian', 'Soft peach and candlelight', 'scallop', 'candle', 'peach', 'playfair'],
+  ['Lilac Cross', B, 'christian', 'Cross with lilac flowers', 'corners', 'cross', 'lilac', 'cormorant'],
+
+  ['Garden Dove', S, 'christian', 'Dove in a garden wreath', 'wreath', 'dove', 'sage', 'vibes'],
+  ['Ivory Chapel', S, 'christian', 'Chapel in an ivory window', 'gothic', 'church', 'ivory', 'cormorant'],
+  ['Lily Garden', S, 'christian', 'Lilies and blush roses', 'corners', 'lily', 'blush', 'pinyon'],
+  ['Morning Grace', S, 'christian', 'Golden rays over the cross', 'rays', 'cross', 'ivory', 'marcellus'],
+  ['Wine Vows', S, 'christian', 'Wine roses and rings', 'corners', 'rings', 'wine', 'parisienne'],
+  ['Olive Dove', S, 'christian', 'Dove and olive branches', 'sprigs', 'dove', 'olive', 'playfair'],
+  ['Starlit Chapel', S, 'christian', 'Chapel under the stars', 'stars', 'church', 'night', 'italiana'],
+  ['Lace Bells', S, 'christian', 'Bells framed in lace', 'scallop', 'bells', 'cocoa', 'vibes'],
+  ['Teal Window', S, 'christian', 'Church window in teal', 'gothic', 'candle', 'teal', 'cinzel'],
+  ['Scripture', S, 'christian', 'Open Bible, art deco lines', 'deco', 'book', 'dusty', 'cormorant'],
+
+  ['Rose Window', P, 'christian', 'Rosewood church window', 'gothic', 'cross', 'rosewood', 'cormorant'],
+  ['Dove in Flight', P, 'christian', 'Dove in silver-blue light', 'rays', 'dove', 'dusty', 'italiana'],
+  ['Lily Wreath', P, 'christian', 'Lily in an ivory wreath', 'wreath', 'lily', 'ivory', 'pinyon'],
+  ['Emerald Chapel', P, 'christian', 'Green and gold chapel', 'deco', 'church', 'emerald', 'cinzel'],
+  ['Silent Night', P, 'christian', 'Gold cross, starry navy sky', 'stars', 'cross', 'navy', 'marcellus'],
+  ['Peach Chapel', P, 'christian', 'Chapel in peach flowers', 'corners', 'church', 'peach', 'vibes'],
+  ['Candle Window', P, 'christian', 'Candle in a plum window', 'gothic', 'candle', 'plum', 'playfair'],
+  ['Blush Bells', P, 'christian', 'Bells in a pink wreath', 'wreath', 'bells', 'blush', 'parisienne'],
+  ['Noir Cross', P, 'christian', 'Black and gold, very formal', 'deco', 'cross', 'noir', 'poiret'],
+  ['Covenant', P, 'christian', 'Bible and olive leaves', 'sprigs', 'book', 'sage', 'cormorant'],
+
+  ['Sapphire Cathedral', L, 'christian', 'Navy stained glass window', 'gothic', 'cross', 'navy', 'cinzel'],
+  ['Dove Curtain', L, 'christian', 'Ivory curtains open to a dove', 'wreath', 'dove', 'ivory', 'vibes', 'curtain'],
+  ['Burgundy Chapel', L, 'christian', 'Maroon window, gold chapel', 'gothic', 'church', 'maroon', 'cormorant'],
+  ['Lily Curtain', L, 'christian', 'Green curtains and white lilies', 'corners', 'lily', 'mint', 'pinyon', 'curtain'],
+  ['Emerald Cathedral', L, 'christian', 'Deep green church window', 'gothic', 'bells', 'emerald', 'playfair'],
+  ['Powder Blue Vows', L, 'christian', 'Blue curtains and flowers', 'wreath', 'cross', 'dusty', 'parisienne', 'curtain'],
+  ['Heavenly Stars', L, 'christian', 'Dove among gold stars', 'stars', 'dove', 'noir', 'italiana'],
+  ['Rose Cathedral', L, 'christian', 'Pink curtains, church window', 'gothic', 'rings', 'blush', 'vibes', 'curtain'],
+  ['Golden Altar', L, 'christian', 'Candlelight in golden rays', 'rays', 'candle', 'noir', 'cormorant'],
+  ['Plum Chapel', L, 'christian', 'Plum and gold art deco', 'deco', 'church', 'plum', 'poiret'],
 
   // ---- Classic
   ['Gatsby Gold', L, 'classic', 'Black and gold art deco', 'deco', 'monogram', 'noir', 'poiret', 'top'],

@@ -85,8 +85,8 @@ export default async function handler(req: Request) {
   // Stock groom/bride photos only make sense for wedding-style events.
   const wedding = peopleFor(data.eventType) === peopleFor('wedding');
   const [groom, bride] = await Promise.all([
-    loadPhoto(data.groomPhoto, wedding ? DEFAULT_GROOM : ''),
-    loadPhoto(data.bridePhoto, wedding ? DEFAULT_BRIDE : ''),
+    loadPhoto(data.groomPhoto, wedding && !invite ? DEFAULT_GROOM : ''),
+    loadPhoto(data.bridePhoto, wedding && !invite ? DEFAULT_BRIDE : ''),
   ]);
   return new ImageResponse(card(data, groom, bride) as any, {
     width: SIZE,

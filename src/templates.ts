@@ -42,6 +42,12 @@ export const DESIGN_STYLES: { id: DesignStyle; label: string }[] = [
   { id: 'home', label: 'Housewarming' },
 ];
 
+// Sample names that suit a design's style, for wedding covers and demos. Other styles use people.ts.
+export const SAMPLE_COUPLE: Partial<Record<DesignStyle, { p1: string; p2: string; data: Record<string, string> }>> = {
+  nikah: { p1: 'Kabeer', p2: 'Fidha', data: { groomParents: 'Mr. & Mrs. Siddic', brideParents: 'Mr. & Mrs. Salim', schedule: '11:30 AM - Nikah, 1:00 PM - Lunch', menu: 'Malabar Biryani, Pathiri, Payasam' } },
+  christian: { p1: 'Daniel', p2: 'Maria', data: { groomParents: 'Mr. & Mrs. Thomas', brideParents: 'Mr. & Mrs. Joseph', schedule: '10:30 AM - Holy Matrimony, 12:30 PM - Lunch, 6:00 PM - Reception', menu: 'Appam & Stew, Fish Moilee, Wedding Cake' } },
+};
+
 // Which design styles suit each occasion; an occasion's own style comes first.
 const EVENT_STYLES: Record<string, DesignStyle[]> = {
   haldi: ['haldi', 'hindu', 'classic'],

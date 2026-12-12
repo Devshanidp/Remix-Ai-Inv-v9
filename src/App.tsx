@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Send, Image as ImageIcon, Upload, Eye, X, Check, MapPin, Calendar, Share2, Copy, Users, Wand2, Settings, Pencil, Music, Play, Pause, UtensilsCrossed, ArrowLeft } from 'lucide-react';
 import { db, ensureUser, currentUid } from './firebase';
 import { doc, setDoc, getDoc, collection, addDoc, onSnapshot, updateDoc } from 'firebase/firestore';
-import { getTemplate, templateStyle, DEFAULT_TEMPLATE_ID, TIERS, tierPrice, tierSections, nextStepFor, type Section, type EventType, type InviteTemplate } from './templates';
+import { getTemplate, templateStyle, DEFAULT_TEMPLATE_ID, SAMPLE_COUPLE, TIERS, tierPrice, tierSections, nextStepFor, type Section, type EventType, type InviteTemplate } from './templates';
 import { peopleFor, displayNames } from './people';
 import { EVENT_TYPES } from './templates';
 import { EditDetails, type EditableEvent } from './EditDetails';
@@ -92,7 +92,7 @@ const CountdownTimer = ({ targetDate, targetTime }: { targetDate: string, target
         { label: 'Secs', value: timeLeft.seconds }
       ].map((item, i) => (
         <div key={i} className="flex flex-col items-center">
-          <div className="w-16 h-16 md:w-20 md:h-20 bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.08)] border border-[var(--accent-soft)] flex items-center justify-center text-2xl md:text-3xl font-bold text-[var(--accent)] font-serif">
+          <div className="w-16 h-16 md:w-20 md:h-20 bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.08)] border border-[var(--accent-soft)] flex items-center justify-center text-2xl md:text-3xl font-bold text-[var(--accent)] font-['Playfair_Display',serif] lining-nums">
             {item.value.toString().padStart(2, '0')}
           </div>
           <span className="text-[10px] md:text-xs font-bold text-gray-500 mt-3 uppercase tracking-[0.2em]">{item.label}</span>
@@ -198,6 +198,8 @@ const pickInviteId = async (data: { groomName: string; brideName: string; occasi
   return doc(collection(db, 'invitations')).id;
 };
 
+
+const STOCK_PHOTOS = new Set([...DEFAULT_WEDDING_IMAGES.gallery, ...DEFAULT_WEDDING_IMAGES.memories]);
 
 const AutoSlider = ({ photos }: { photos: string[] }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -795,7 +797,8 @@ export default function App() {
     setDemo({ event, template });
     setEntranceDone(false);
     fillTestData(template.id, event.label, event.id);
-    if (template.style === 'nikah') setEventData(prev => ({ ...prev, groomName: 'Kabeer', brideName: 'Fidha', groomParents: 'Mr. & Mrs. Siddic', brideParents: 'Mr. & Mrs. Salim', schedule: '11:30 AM - Nikah, 1:00 PM - Lunch', menu: 'Malabar Biryani, Pathiri, Payasam' }));
+    const sample = template.style && peopleFor(event.id).parents ? SAMPLE_COUPLE[template.style] : undefined;
+    if (sample) setEventData(prev => ({ ...prev, ...sample.data, groomName: sample.p1, brideName: sample.p2 }));
   };
   const closeDemo = () => {
     setShowPreview(false);
@@ -1070,9 +1073,9 @@ export default function App() {
     } else if (step === 'bridePhoto') {
       setEventData(prev => ({ ...prev, bridePhoto: '' }));
     } else if (step === 'galleryPhotos') {
-      setEventData(prev => ({ ...prev, galleryPhotos: DEFAULT_WEDDING_IMAGES.gallery }));
+      setEventData(prev => ({ ...prev, galleryPhotos: [] }));
     } else if (step === 'memoriesPhotos') {
-      setEventData(prev => ({ ...prev, memoriesPhotos: DEFAULT_WEDDING_IMAGES.memories }));
+      setEventData(prev => ({ ...prev, memoriesPhotos: [] }));
     }
 
     // Proceed to the next step
@@ -1426,14 +1429,20 @@ export default function App() {
   const eventImage = EVENT_TYPES.find(e => e.id === eventData.eventType)?.image;
   const weddingStyle = people === peopleFor('wedding');
   const previewBanner = eventData.bannerImage || (weddingStyle ? '' : eventImage) || activeTemplate.image || DEFAULT_WEDDING_IMAGES.banner;
-  const previewGroomPhoto = eventData.groomPhoto || (weddingStyle ? DEFAULT_WEDDING_IMAGES.groom : eventImage || activeTemplate.image);
-  const previewBridePhoto = eventData.bridePhoto || (weddingStyle ? DEFAULT_WEDDING_IMAGES.bride : eventImage || activeTemplate.image);
-  const previewGalleryPhotos = eventData.galleryPhotos.length > 0 ? eventData.galleryPhotos : DEFAULT_WEDDING_IMAGES.gallery;
-  const previewMemoriesPhotos = eventData.memoriesPhotos.length > 0 ? eventData.memoriesPhotos : DEFAULT_WEDDING_IMAGES.memories;
+  // Photos the couple skipped are left out. Older invitations saved stock pictures when skipping; drop those too.
+  const ownPhotos = (list?: string[]) => (list || []).filter(x => demo || !STOCK_PHOTOS.has(x));
+  const previewGalleryPhotos = ownPhotos(eventData.galleryPhotos);
+  const previewMemoriesPhotos = ownPhotos(eventData.memoriesPhotos);
+  const said = (v?: string) => !!v && v.trim().toLowerCase() !== 'skip';
+  const portrait = (photo: string, name: string) => photo
+    ? <img src={photo} className="w-full h-full object-cover" alt={name} />
+    : <div className="w-full h-full flex items-center justify-center bg-[var(--accent-soft)] text-[var(--accent)] font-serif text-8xl" aria-hidden>{name.replace(/^The\s+/i, '').charAt(0).toUpperCase()}</div>;
+  // Basic illustrated invitations are just the cover, so its paper colour fills the page.
+  const coverOnly = activeTemplate.hero === 'art' && !has('venue');
   const coupleDisplayName = displayNames(people, eventData.groomName, eventData.brideName);
 
   return (
-    <div className="min-h-screen max-w-2xl mx-auto p-4 md:p-6 flex flex-col" style={templateStyle(activeTemplate)}>
+    <div className={`min-h-screen max-w-2xl mx-auto ${isViewMode ? 'p-0' : 'p-4'} md:p-6 flex flex-col`} style={templateStyle(activeTemplate)}>
       {!isViewMode && (
         <div className="flex-1 pb-24">
           <div className="sticky top-2 z-30 mb-6 flex justify-center">
@@ -1774,8 +1783,8 @@ export default function App() {
               </div>
               </div>
             ) : (
-            <div key={demo ? activeTemplate.id : undefined} className={`flex-1 overflow-y-auto bg-gray-50 ${demo ? 'phone-frame' : ''}`}>
-              <div className="max-w-4xl mx-auto bg-white min-h-full shadow-sm pb-20 relative">
+            <div key={demo ? activeTemplate.id : undefined} className={`flex-1 overflow-y-auto bg-gray-50 ${demo ? 'phone-frame' : ''} ${coverOnly ? 'flex flex-col' : ''}`} style={coverOnly ? { background: `linear-gradient(${activeTemplate.art!.colors.bg} 50%, ${activeTemplate.art!.colors.bg2} 50%)` } : undefined}>
+              <div className={`max-w-4xl w-full mx-auto min-h-full relative ${coverOnly ? 'my-auto' : 'bg-white shadow-sm pb-20'}`}>
                 
                 {/* Music Player */}
                 {has('music') && eventData.musicUrl && (
@@ -1904,12 +1913,14 @@ export default function App() {
                       className="text-center flex-1"
                     >
                       <div className="w-56 h-56 mx-auto rounded-full overflow-hidden mb-6 border-4 border-[var(--accent-soft)] shadow-lg">
-                        <img src={previewGroomPhoto} className="w-full h-full object-cover" alt={people.p1} />
+                        {portrait(eventData.groomPhoto, eventData.groomName || people.p1)}
                       </div>
                       <h2 className="text-3xl font-serif font-bold text-gray-800 mb-2">{eventData.groomName || people.p1}</h2>
                       {people.parents ? (<>
-                        <p className="text-gray-500 italic mb-1">Son of</p>
-                        <p className="text-gray-700 font-medium text-lg">{eventData.groomParents || "Groom's Parents"}</p>
+                        {said(eventData.groomParents) && <>
+                          <p className="text-gray-500 italic mb-1">Son of</p>
+                          <p className="text-gray-700 font-medium text-lg">{eventData.groomParents}</p>
+                        </>}
                       </>) : (
                         <p className="text-xs uppercase tracking-[0.3em] text-[var(--accent)]">{people.p1}</p>
                       )}
@@ -1934,12 +1945,14 @@ export default function App() {
                       className="text-center flex-1"
                     >
                       <div className="w-56 h-56 mx-auto rounded-full overflow-hidden mb-6 border-4 border-[var(--accent-soft)] shadow-lg">
-                        <img src={previewBridePhoto} className="w-full h-full object-cover" alt={people.p2} />
+                        {portrait(eventData.bridePhoto, eventData.brideName || people.p2 || '')}
                       </div>
                       <h2 className="text-3xl font-serif font-bold text-gray-800 mb-2">{eventData.brideName || people.p2}</h2>
                       {people.parents ? (<>
-                        <p className="text-gray-500 italic mb-1">Daughter of</p>
-                        <p className="text-gray-700 font-medium text-lg">{eventData.brideParents || "Bride's Parents"}</p>
+                        {said(eventData.brideParents) && <>
+                          <p className="text-gray-500 italic mb-1">Daughter of</p>
+                          <p className="text-gray-700 font-medium text-lg">{eventData.brideParents}</p>
+                        </>}
                       </>) : (
                         <p className="text-xs uppercase tracking-[0.3em] text-[var(--accent)]">{people.p2}</p>
                       )}
@@ -1949,7 +1962,7 @@ export default function App() {
                 </div>
 
                 {/* Gallery Section */}
-                <div className={`py-16 px-6 bg-[var(--accent-soft)]/50 overflow-hidden ${has('gallery') ? '' : 'hidden'}`}>
+                <div className={`py-16 px-6 bg-[var(--accent-soft)]/50 overflow-hidden ${has('gallery') && previewGalleryPhotos.length ? '' : 'hidden'}`}>
                     <motion.h2 
                       initial={{ opacity: 0, x: -30 }}
                       whileInView={{ opacity: 1, x: 0 }}
@@ -1976,7 +1989,7 @@ export default function App() {
                   </div>
 
                 {/* Memories Section */}
-                <div className={`py-16 px-6 max-w-5xl mx-auto overflow-hidden ${has('memories') ? '' : 'hidden'}`}>
+                <div className={`py-16 px-6 max-w-5xl mx-auto overflow-hidden ${has('memories') && previewMemoriesPhotos.length ? '' : 'hidden'}`}>
                     <motion.h2 
                       initial={{ opacity: 0, x: 30 }}
                       whileInView={{ opacity: 1, x: 0 }}
@@ -2274,11 +2287,11 @@ export default function App() {
 
             {/* Floating Map Button */}
             {eventData.location && activeTemplate.layout !== 'cloud-nikah' ? (
-              <div className={`absolute right-6 z-40 flex flex-col gap-3 ${!isViewMode ? 'bottom-28' : 'bottom-6'}`} style={{ marginBottom: 'var(--strip, 0px)' }}>
+              <div className={`${isViewMode ? 'fixed' : 'absolute'} right-3 md:right-6 z-40 flex flex-col gap-3 ${!isViewMode ? 'bottom-28' : 'bottom-6'}`} style={{ marginBottom: 'var(--strip, 0px)' }}>
                 {eventData.location && (
                   <button
                     onClick={() => setShowMapModal(true)}
-                    className="bg-white text-[var(--accent)] p-4 rounded-full shadow-lg hover:bg-gray-50 transition-colors flex items-center justify-center border border-gray-100"
+                    className="bg-white text-[var(--accent)] p-3 md:p-4 rounded-full shadow-lg hover:bg-gray-50 transition-colors flex items-center justify-center border border-gray-100"
                     title="View Location"
                   >
                     <MapPin size={24} />

@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowLeft, ArrowRight, BadgeCheck, Check, Heart, Mail, PencilLine, Plus, Search, ShieldCheck, Star, X } from 'lucide-react';
-import { DESIGN_STYLES, stylesFor, EVENT_TYPES, TEMPLATES, TIERS, TIER_FEATURES, tierIncludes, tierPrice, PAYMENTS_ENABLED, type DesignStyle, type EventType, type InviteTemplate, type Tier } from './templates';
+import { DESIGN_STYLES, stylesFor, EVENT_TYPES, SAMPLE_COUPLE, TEMPLATES, TIERS, TIER_FEATURES, tierIncludes, tierPrice, PAYMENTS_ENABLED, type DesignStyle, type EventType, type InviteTemplate, type Tier } from './templates';
 import { FloralArch, sceneColors } from './GrandEntrance';
 import { peopleFor, type People } from './people';
 import { ArtCover } from './art/ArtCover';
@@ -99,16 +99,17 @@ export const EventHome = ({ onSelect }: { onSelect: (event: EventType) => void }
 // Tall phone-shaped cover of a design, drawn with the template's own photo, colours and font.
 const BISMILLAH_AR = 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ';
 const DesignCover = ({ t, p, occasion, photo }: { t: InviteTemplate; p: People; occasion: string; photo?: string }) => {
+  const sample = (p.parents && t.style && SAMPLE_COUPLE[t.style]) || undefined;
+  const names = p.couple ? [sample?.p2 || p.p2Ex || '', sample?.p1 || p.p1Ex] : [p.p1Ex];
   if (t.hero === 'art') {
     return (
       <div className="relative rounded-[26px] overflow-hidden shadow-[0_10px_30px_rgba(60,20,30,0.12)]">
-        <ArtCover template={t} text={{ names: p.couple ? [p.p2Ex || '', p.p1Ex] : [p.p1Ex], top: p.cardTop, occasion, wedding: p.parents, date: '12 December 2026' }} />
+        <ArtCover template={t} text={{ names, top: p.cardTop, occasion, wedding: p.parents, date: '12 December 2026' }} />
         {t.entrance === 'curtain' && <span className="absolute bottom-2 left-1/2 -translate-x-1/2 text-[10px] font-bold bg-white/90 rounded-full px-2.5 py-1 whitespace-nowrap" style={{ color: t.accentDark }}>🎀 Curtain opening</span>}
       </div>
     );
   }
   const nikah = t.style === 'nikah';
-  const names = p.couple ? [p.p2Ex || '', p.p1Ex] : [p.p1Ex];
   const light = t.layout === 'cloud-nikah' || t.hero !== 'dark';
   const ink = t.layout === 'cloud-nikah' ? '#1f3358' : light ? t.accentDark : '#fff';
   const gold = t.layout === 'cloud-nikah' ? '#b08a43' : light ? t.accent : t.accentSoft;
@@ -147,6 +148,7 @@ const DesignCover = ({ t, p, occasion, photo }: { t: InviteTemplate; p: People; 
   );
 };
 
+const PAGE = 24;
 const TIER_LABEL: Record<Tier, string> = { luxury: 'Signature', premium: 'Premium', standard: 'Standard', basic: 'Basic' };
 const priceText = (tier: Tier) => tierPrice(tier) === 0 ? 'Free' : `₹${tierPrice(tier).toLocaleString('en-IN')}`;
 
@@ -184,6 +186,16 @@ export const TemplatePicker = ({
   const pool = [...available].sort((a, b) => rank(a) - rank(b))
     .filter(t => !q || `${t.name} ${t.tagline} ${t.style}`.toLowerCase().includes(q));
   const designs = pool.filter(t => (tier === 'all' || t.tier === tier) && (style === 'all' || t.style === style));
+  // Draw a page of covers at a time; more appear as the visitor scrolls near the end.
+  const [shown, setShown] = useState(PAGE);
+  const more = useRef<HTMLDivElement>(null);
+  useEffect(() => setShown(PAGE), [tier, style, q]);
+  useEffect(() => {
+    if (!more.current) return;
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setShown(n => n + PAGE), { rootMargin: '900px' });
+    io.observe(more.current);
+    return () => io.disconnect();
+  }, [shown, designs.length]);
   const styleCount = (s: DesignStyle) => pool.filter(t => t.style === s && (tier === 'all' || t.tier === tier)).length;
   const tierInfo = tier === 'all' ? null : TIERS.find(t => t.id === tier)!;
 
@@ -270,11 +282,11 @@ export const TemplatePicker = ({
           <p className="text-center text-[#7a6a6e] py-20 text-lg">No designs match. <button className="underline text-[#5e1526]" onClick={() => { setStyle('all'); setTier('all'); setSearch(''); }}>Show all</button></p>
         ) : (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 md:gap-x-8 gap-y-8 md:gap-y-12 mt-8 md:mt-10">
-            {designs.map((t, i) => {
+            {designs.slice(0, shown).map((t, i) => {
               const selected = t.id === selectedId;
               return (
                 <motion.button key={t.id} type="button" onClick={() => onSelect(t)}
-                  initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 8) * 0.04 }}
+                  initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: (i % PAGE < 8 ? i % PAGE : 8) * 0.04 }}
                   className="group self-start text-left focus:outline-none">
                   <div className={`relative rounded-[26px] transition-transform duration-300 group-hover:-translate-y-1.5 ${selected ? 'ring-2 ring-[#5e1526] ring-offset-4' : ''}`}>
                     <DesignCover t={t} p={people} occasion={eventLabel} photo={eventPhoto} />
@@ -294,6 +306,7 @@ export const TemplatePicker = ({
             })}
           </div>
         )}
+        {shown < designs.length && <div ref={more} className="h-24" aria-hidden />}
       </div>
     </div>
   );

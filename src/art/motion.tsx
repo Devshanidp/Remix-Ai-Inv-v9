@@ -17,7 +17,7 @@ const MOVE: Partial<Record<Motif, string>> = {
   lantern: 'swing', bells: 'swing', key: 'swing',
   star8: 'spin', mandala: 'spin', sun: 'spin', marigold: 'spin',
   heart: 'beat', rings: 'beat', crown: 'beat',
-  diya: 'glow', candle: 'glow', church: 'glow', mosque: 'glow', kalash: 'glow', cross: 'glow',
+  diya: 'glow', candle: 'glow', church: 'glow', mosque: 'glow', kalash: 'glow', cross: 'glow', om: 'glow', gopuram: 'glow',
 };
 export const motifClass = (m: Motif) => `art-m-${MOVE[m] || 'float'}`;
 

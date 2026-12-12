@@ -47,6 +47,27 @@ export const MotifArt = ({ motif, c, initials }: { motif: Motif; c: Palette; ini
     case 'marigold': return <g>{[-150, -30, 150, 30].map(r => <Leaf key={r} x={0} y={0} rot={r} len={15} fill={c.leaf} />)}<Marigold x={0} y={0} r={10} color={c.a} core={c.b} /></g>;
     case 'bowl': return <g><Marigold x={-11} y={10} r={3.4} color={c.a} core={c.line} /><Marigold x={11} y={10} r={3.4} color={c.a} core={c.line} /><path d="M-9 -1 C-6 -9 6 -9 9 -1Z" fill="#f2b21c" /><path d="M-5 -3.6 q2 -2.4 4 -1" stroke="#fff3c0" strokeWidth="0.8" fill="none" strokeLinecap="round" /><path d="M-12 -1 H12 C11 7 6 10 0 10 C-6 10 -11 7 -12 -1Z" fill={c.line} /><path d="M-10.4 2.4 q2.6 2 5.2 0 t5.2 0 t5.2 0 t5.2 0" stroke={c.bg} strokeWidth="0.6" fill="none" /><rect x="-4.6" y="10" width="9.2" height="2" rx="0.8" fill={c.line} /></g>;
     case 'glasses': return <g>{[-1, 1].map(k => <g key={k} transform={`translate(${k * 5.6} 0) rotate(${k * -13})`} stroke={c.line} strokeWidth="0.7" strokeLinecap="round"><path d="M-3 -11 H3 C3.4 -3 2.6 1 0 1 C-2.6 1 -3.4 -3 -3 -11Z" fill="#fffdf6" /><path d="M-3.1 -6.6 H3.1 C3 -1.6 2 1 0 1 C-2 1 -3 -1.6 -3.1 -6.6Z" fill={solidA} stroke="none" /><path d="M0 1 V11 M-3.4 11.4 H3.4" fill="none" /></g>)}<Star x={0} y={-13} r={2.4} fill={c.line} /></g>;
+    case 'om': return <g><circle r="14" {...s} /><circle r="12.6" {...s} strokeWidth={0.25} />{range(16).map(i => <circle key={i} cx={Math.cos(rad(i * 22.5)) * 15.2} cy={Math.sin(rad(i * 22.5)) * 15.2} r="0.5" fill={c.line} />)}
+      <text y="5.6" textAnchor="middle" fontSize="17" fill={c.line} style={{ fontFamily: '"Tiro Devanagari Hindi", serif' }}>ॐ</text></g>;
+    case 'elephant': return <g stroke={c.line} strokeWidth="0.6" strokeLinejoin="round" strokeLinecap="round">
+      <path d="M-12.5 -1 Q-15 3 -13.6 7" fill="none" />
+      <path d="M-12 12 V0 C-12 -7 -6 -9 1 -8.4 C4 -11.6 11 -11 12 -5 C12.6 -1 12.4 3 13 6 C13.4 8.6 15 8.4 15.2 6.6 C16 10 12.6 12 10.8 9.4 C9.6 7.4 10 4.4 8.6 2.6 C7.6 3.8 6 4.4 4.6 4.2 V12 H0.6 V6 H-7.4 V12Z" fill={solidA} />
+      <path d="M2.4 -7.6 C-2 -6 -2 2 2.6 3 C6 2 6.4 -5 2.4 -7.6Z" fill={c.b} /><circle cx="8.4" cy="-4.4" r="0.7" fill={c.ink} stroke="none" />
+      <path d="M-9.6 -7 Q-5 -9 -1.6 -8.4 L-2.4 1.6 H-9.2Z" fill={c.b} /><path d="M-9.4 -1.6 H-2.2" /><circle cx="-5.7" cy="-4.4" r="1.2" fill={c.line} />
+      <path d="M4 -10.4 Q7.4 -8.4 10.6 -9.6" fill="none" /><path d="M-9 -9 L-5.6 -14 L-2.2 -9Z" fill={c.line} /></g>;
+    case 'gopuram': return <g stroke={c.line} strokeWidth="0.5">{[[-12, 24, 6, 6], [-9.8, 19.6, 1.4, 4.6], [-7.8, 15.6, -2.8, 4.2], [-6, 12, -6.6, 3.8], [-4.4, 8.8, -10, 3.4]].map(([x, w, y, h], r) => <g key={r}>
+      <path d={`M${x} ${y + h} L${x + 0.9} ${y} H${x + w - 0.9} L${x + w} ${y + h}Z`} fill={r % 2 ? c.b : solidA} />{range(5 - Math.min(r, 3)).map(i => { const n = 5 - Math.min(r, 3), cx = x + (w / (n + 1)) * (i + 1); return r === 0 && i === 2 ? null : <path key={i} d={`M${cx - 0.8} ${y + h} v${-h * 0.45} a0.8 0.8 0 0 1 1.6 0 v${h * 0.45}Z`} fill={c.line} stroke="none" />; })}</g>)}
+      <path d="M-3.8 -10 Q0 -14 3.8 -10Z" fill={c.line} />{[-2, 0, 2].map(x => <path key={x} d={`M${x} -12 V-14.8`} />)}<path d="M-2 12 V8.6 a2 2 0 0 1 4 0 V12Z" fill={c.bg} /><path d="M-14 12.4 H14" strokeWidth="1" /></g>;
+    case 'dove': return <g stroke={c.line} strokeWidth="0.6" strokeLinejoin="round" strokeLinecap="round">
+      <path d="M-14 8 L-6.4 2.6 C-3 -1 1 -3.6 6 -4 C7 -6.6 11 -7 12.2 -4.2 L14.8 -3 L12.2 -2.2 C12 3 6 8.4 -1 7.4 C-4 7 -6 6.8 -8 8 L-13.4 11 L-10.6 7.8Z" fill="#fffdf8" />
+      <path d="M4 -1.6 C2 -8 -3 -13 -10.6 -14.6 C-9.6 -8 -7.6 -2 -2.4 3 C1 3.4 4 1.6 4 -1.6Z" fill="#fffdf8" /><path d="M-8 -11.4 C-3.6 -9 0 -5.4 1.6 -1.4 M-7.4 -7.6 C-4 -5.4 -1.4 -2.6 -0.4 0.4" fill="none" strokeWidth="0.4" />
+      <circle cx="10" cy="-4" r="0.55" fill="#3b3026" stroke="none" /><path d="M14 -2.6 Q15.4 1 13 4.6" fill="none" stroke={c.leaf} />{[[14.6, 0, 30], [14, 2.6, 60], [14.4, 1, 160], [13.2, 4.2, 120]].map(([x, y, r]) => <Leaf key={r} x={x} y={y} rot={r} len={4} fill={c.leaf} />)}</g>;
+    case 'lily': return <g><path d="M0 2 Q1 9 -1 15" stroke={c.leaf} strokeWidth="0.9" fill="none" /><Leaf x={0} y={11} rot={-35} len={11} fill={c.leaf} /><Leaf x={0} y={12} rot={215} len={11} fill={c.leaf} />
+      <g stroke={c.line} strokeWidth="0.5" strokeLinejoin="round">{[-78, 78, -44, 44, 0].map(r => <g key={r} transform={`rotate(${r} 0 3)`}><path d="M0 4 C-5 -1 -4.4 -8 0 -13.6 C4.4 -8 5 -1 0 4Z" fill="#fffdf8" /><path d="M0 2 V-9" strokeWidth="0.3" /></g>)}</g>
+      {[-30, -10, 12, 32].map(r => <g key={r} transform={`rotate(${r} 0 3)`}><path d="M0 3 V-5" stroke="#d9a032" strokeWidth="0.5" /><ellipse cy="-5.4" rx="1.1" ry="0.7" fill="#d9a032" /></g>)}</g>;
+    case 'book': return <g stroke={c.line} strokeWidth="0.6" strokeLinejoin="round"><path d="M0 9 C-4 6.4 -10 6.4 -15 8.4 V-5 C-10 -7 -4 -7 0 -4.4 C4 -7 10 -7 15 -5 V8.4 C10 6.4 4 6.4 0 9Z" fill={solidA} />
+      <path d="M0 7.4 C-4 4.8 -9 4.8 -13.4 6.4 V-6.4 C-9 -8 -4 -8 0 -5.4 C4 -8 9 -8 13.4 -6.4 V6.4 C9 4.8 4 4.8 0 7.4Z M0 -5.4 V7.4" fill="#fffdf8" />
+      {[-3, -0.6, 1.8].map(y => <path key={y} d={`M2.6 ${y} Q6.6 ${y - 1.8} 11 ${y - 0.8}`} fill="none" strokeWidth="0.35" />)}<path d="M-7.6 -5 V3 M-10 -2.6 H-5.2" strokeWidth="1" strokeLinecap="round" /><path d="M0 -15 V-9 M-2 -13 H2" strokeWidth="0.9" strokeLinecap="round" /><path d="M3 7 V13 L4.4 11.6 L5.8 13 V6.4" fill={c.line} /></g>;
     default: return null;
   }
 };

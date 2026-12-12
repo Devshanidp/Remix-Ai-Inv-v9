@@ -83,7 +83,7 @@ export const ArtCover = ({ template: t, text, photo, live }: { template: InviteT
           <div className="flex items-center" style={{ justifyContent: left ? 'flex-start' : 'center', gap: '2cqw', margin: '1.8cqw 0', color: c.line }}>
             <span style={{ height: 1, width: '12cqw', background: 'currentColor' }} /><span style={{ width: '1.5cqw', height: '1.5cqw', background: 'currentColor', transform: 'rotate(45deg)' }} /><span style={{ height: 1, width: '12cqw', background: 'currentColor' }} />
           </div>
-          <p style={{ fontFamily: isScript(t.font) ? '"Cormorant Garamond", serif' : t.font, fontSize: '5.2cqw', lineHeight: 1.3 }}><span className="inline-block">{text.date}{text.time && ' ·'}</span>{text.time && <>{' '}<span className="inline-block">{text.time}</span></>}</p>
+          <p style={{ fontFamily: isScript(t.font) ? '"Cormorant Garamond", serif' : t.font, fontSize: '5.2cqw', lineHeight: 1.3 }}>{text.date}{text.time && <span className="block" style={{ fontSize: '4.6cqw' }}>{text.time}</span>}</p>
           {text.venue && <p className="line-clamp-2" style={{ fontFamily: '"Jost", sans-serif', fontSize: '3.8cqw', lineHeight: 1.4, marginTop: '1cqw' }}>{text.venue}</p>}
         </div>
       </div>
