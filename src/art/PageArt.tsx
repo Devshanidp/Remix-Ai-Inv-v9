@@ -15,6 +15,7 @@ export interface Art { frame: Frame; motif: Motif; colors: Palette }
 // Photo and card covers have no drawn frame of their own: the frame, picture and palette that suit them.
 const PHOTO_ART: Record<string, [Frame, Motif, PaletteName]> = {
   'cloud-nikah': ['clouds', 'crescent', 'sky'],
+  'white-rose-nikah': ['clouds', 'rose', 'sky'],
   'emerald-munnar': ['sprigs', 'crescent', 'sage'],
   'floral-curtain': ['corners', 'rose', 'blush'],
   'lavender-curtain': ['corners', 'rose', 'lilac'],

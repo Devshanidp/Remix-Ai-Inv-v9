@@ -340,7 +340,7 @@ export default function NikahTemplate({ data, showRsvp = true, showWishes = true
       <Petals />
 
       {gate !== 'gone' && (
-        <div className={`nk-gate ${gate === 'fading' ? 'out' : ''}`} style={d.coverImage ? { backgroundImage: `url(${d.coverImage}), url(${SKY})`, backgroundPosition: '50% 30%' } : undefined}>
+        <div className={`nk-gate ${gate === 'fading' ? 'out' : ''}`} style={d.heroVideo ? { background: 'none' } : d.coverImage ? { backgroundImage: `url(${d.coverImage}), url(${SKY})`, backgroundPosition: '50% 30%' } : undefined}>
           <div className="nk-gate-shade" />
           <div className="nk-gate-frame" />
           <div className="nk-gate-inner">
@@ -370,10 +370,10 @@ export default function NikahTemplate({ data, showRsvp = true, showWishes = true
         {/* Hero */}
         <section className="nk-hero" /* the default cover is the sky itself */>
           {!d.heroVideo && d.heroPoster && !d.heroPoster.includes('photo-1499346030926') && <div className="nk-hero-photo" style={{ backgroundImage: `url(${d.heroPoster})` }} />}
-          {/* The cover shows the film's first picture; opening it sets the film going. */}
-          {d.heroVideo && <FilmLoop src={d.heroVideo} poster={d.heroPoster} active={gate !== 'shown'} />}
+          {/* The cover is see-through over a film, so the film is already moving before the invitation is opened. */}
+          {d.heroVideo && <FilmLoop src={d.heroVideo} poster={d.heroPoster} />}
           <div className={`nk-hero-fade ${d.heroVideo ? 'mist' : ''}`} />
-          <div className="absolute inset-x-0 bottom-0 px-6 pb-10 text-center">
+          <div className="absolute inset-x-0 bottom-0 px-6 pb-10 text-center" style={d.heroVideo ? { opacity: gate === 'shown' ? 0 : 1, transition: 'opacity 1.2s ease .5s' } : undefined}>
             <p className="nk-cap mb-5" style={{ color: 'var(--soft)', fontSize: 11 }}>The wedding of</p>
             <Name title={d.brideTitle} name={d.brideFull} />
             <p className="nk-with" style={{ fontSize: 24 }}>with</p>
