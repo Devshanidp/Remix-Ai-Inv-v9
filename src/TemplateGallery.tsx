@@ -110,6 +110,14 @@ const DesignCover = ({ t, p, occasion, photo }: { t: InviteTemplate; p: People; 
       </div>
     );
   }
+  if (t.hero === 'palace') {
+    return (
+      <div className="relative aspect-[10/17] rounded-[26px] overflow-hidden shadow-[0_10px_30px_rgba(60,20,30,0.12)]">
+        <img src={t.image} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+        <span className="absolute bottom-3 left-1/2 -translate-x-1/2 text-[10px] font-bold bg-white/90 rounded-full px-2.5 py-1 whitespace-nowrap" style={{ color: t.accentDark }}>🚪 Palace doors open</span>
+      </div>
+    );
+  }
   const nikah = t.style === 'nikah';
   const light = t.layout === 'cloud-nikah' || t.hero !== 'dark';
   const ink = t.layout === 'cloud-nikah' ? '#1f3358' : light ? t.accentDark : '#fff';

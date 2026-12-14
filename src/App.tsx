@@ -9,6 +9,7 @@ import { EVENT_TYPES } from './templates';
 import { EditDetails, type EditableEvent } from './EditDetails';
 import { EventHome, PaymentModal, TemplatePicker } from './TemplateGallery';
 import { GrandEntrance, InvitationCard } from './GrandEntrance';
+import { PalaceCard, PalaceEntrance, PalaceFestivities } from './palace/RoyalPalace';
 import { ArtCover } from './art/ArtCover';
 import { ArtPage, artOf, themeVars } from './art/PageArt';
 import { DemoPage } from './DemoPage';
@@ -539,6 +540,18 @@ const SHOW_TEST_FILL = (() => {
     return localStorage.getItem('showTest') === '1';
   } catch { return false; }
 })();
+
+// Scrolls to a part of the invitation. Photos that load on the way push it down, so the position is
+// corrected twice, unless the guest has started scrolling themselves.
+const scrollToPart = (id: string) => {
+  const go = () => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  const timers = [1000, 2000].map(ms => setTimeout(() => {
+    if (Math.abs(document.getElementById(id)?.getBoundingClientRect().top ?? 0) > 20) go();
+  }, ms));
+  const stop = () => timers.forEach(clearTimeout);
+  ['wheel', 'touchstart', 'keydown'].forEach(e => window.addEventListener(e, stop, { once: true, passive: true }));
+  go();
+};
 
 const BLANK_EVENT = {
   occasion: '',
@@ -1830,6 +1843,18 @@ export default function App() {
                       />
                     </div>
                   </div>
+                ) : activeTemplate.hero === 'palace' ? (
+                  <PalaceCard
+                    names={[eventData.groomName || people.p1, ...(people.couple ? [eventData.brideName || people.p2 || ''] : [])]}
+                    top={people.cardTop} occasion={eventData.occasion} wedding={people.couple && people.parents}
+                    date={eventData.date} time={eventData.time} location={eventData.location} photo={eventData.bannerImage || undefined}
+                    onAccept={has('rsvp') ? () => {
+                      if (rsvpState === 'idle') setRsvpState('filling');
+                      scrollToPart('invite-rsvp');
+                    } : undefined}
+                    onFestivities={said(eventData.schedule) ? () => scrollToPart('invite-schedule') : undefined}
+                    onCloseDoors={() => setEntranceDone(false)}
+                  />
                 ) : activeTemplate.hero === 'card' ? (
                   <InvitationCard
                     template={activeTemplate}
@@ -2103,6 +2128,7 @@ export default function App() {
                         initial={{ opacity: 0, y: 20 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
+                        id="invite-schedule"
                         className="art-card p-6 rounded-3xl relative group"
                       >
                         {!isViewMode && (
@@ -2116,7 +2142,7 @@ export default function App() {
                         <div className="text-gray-600 whitespace-pre-line leading-relaxed">
                           {(!eventData.schedule || eventData.schedule.toLowerCase() === 'skip') ? (
                             <span className="italic opacity-50">No schedule added. Click the pencil icon to add one.</span>
-                          ) : (
+                          ) : activeTemplate.hero === 'palace' ? <PalaceFestivities schedule={eventData.schedule} /> : (
                             eventData.schedule
                           )}
                         </div>
@@ -2154,7 +2180,7 @@ export default function App() {
                     )}
 
                   {/* RSVP Section */}
-                  {has('rsvp') && <ArtPage art={pageArt}>
+                  {has('rsvp') && <div id="invite-rsvp"><ArtPage art={pageArt}>
                   <h2 className="text-3xl font-serif text-gray-800">Will you join us?</h2>
                   <div className="art-rule !mb-0"><span /></div>
                   {rsvpState === 'idle' && (
@@ -2298,7 +2324,7 @@ export default function App() {
                       </button>
                     </motion.div>
                   )}
-                </ArtPage>}
+                </ArtPage></div>}
               </div>
             </div>
 
@@ -2667,6 +2693,16 @@ export default function App() {
 
       {/* Curtain opening for curtain designs */}
       <AnimatePresence>
+        {showPreview && activeTemplate.entrance === 'palace' && !entranceDone && (
+          <PalaceEntrance
+            key="palace"
+            names={[eventData.groomName || people.p1, ...(people.couple ? [eventData.brideName || people.p2 || ''] : [])]}
+            onOpenStart={() => {
+              document.querySelector<HTMLAudioElement>('audio[data-bg-music]')?.play().catch(() => {});
+            }}
+            onOpened={() => setEntranceDone(true)}
+          />
+        )}
         {showPreview && activeTemplate.entrance === 'curtain' && !entranceDone && (
           <GrandEntrance
             key="entrance"

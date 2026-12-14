@@ -17,6 +17,7 @@ const PHOTO_ART: Record<string, [Frame, Motif, PaletteName]> = {
   'cloud-nikah': ['clouds', 'crescent', 'sky'],
   'white-rose-nikah': ['clouds', 'rose', 'sky'],
   'emerald-munnar': ['sprigs', 'crescent', 'sage'],
+  'royal-palace': ['mughal', 'lotus', 'ivory'],
   'floral-curtain': ['corners', 'rose', 'blush'],
   'lavender-curtain': ['corners', 'rose', 'lilac'],
   'royal-noir': ['deco', 'crescent', 'noir'],
