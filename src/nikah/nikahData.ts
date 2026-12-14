@@ -1,6 +1,7 @@
 // Data for the Cloud Nikah template. Built either from the app's invitation data
 // (fromEventData) or from the stand-alone sample couple in config.ts (fromConfig).
 import { config } from './config';
+import { filmStill, filmVideo } from '../FilmLoop';
 
 export interface NikahData {
   brideShort: string; groomShort: string;
@@ -79,9 +80,10 @@ export interface EventLike {
   date: string; time: string; location: string; bannerImage: string; musicUrl: string;
   brideHouse?: string; groomHouse?: string; brideGrandparents?: string; sharingHappiness?: string;
 }
-export const fromEventData = (e: EventLike, fallbackCover: string): NikahData => {
+export const fromEventData = (e: EventLike, fallbackCover: string, film?: string): NikahData => {
   const [venueName, ...rest] = (e.location || '').split(',').map(s => s.trim());
   const iso = e.date ? `${e.date}T${e.time || '00:00'}:00+05:30` : '';
+  const cover = e.bannerImage || (film ? filmStill(film) : fallbackCover);
   return buildNikahData({
     brideFull: e.brideName || 'Bride', groomFull: e.groomName || 'Groom',
     eventDateISO: iso,
@@ -89,7 +91,7 @@ export const fromEventData = (e: EventLike, fallbackCover: string): NikahData =>
     brideParents: e.brideParents, groomParents: e.groomParents,
     brideHouse: e.brideHouse, groomHouse: e.groomHouse,
     brideGrandparents: e.brideGrandparents, sharingHappiness: e.sharingHappiness,
-    coverImage: e.bannerImage || fallbackCover, heroPoster: e.bannerImage || fallbackCover,
+    coverImage: cover, heroPoster: cover, heroVideo: film ? filmVideo(film) : '',
     song: e.musicUrl,
   });
 };

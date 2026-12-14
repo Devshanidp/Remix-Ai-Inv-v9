@@ -13,8 +13,10 @@ import { ArtCover } from './art/ArtCover';
 import { ArtPage, artOf, themeVars } from './art/PageArt';
 import { DemoPage } from './DemoPage';
 import { demoData } from './demoCouples';
+import { FilmLoop, filmStill, filmVideo } from './FilmLoop';
 import { fromEventData } from './nikah/nikahData';
 const NikahTemplate = React.lazy(() => import('./nikah/NikahTemplate'));
+const MunnarInvite = React.lazy(() => import('./munnar/MunnarInvite'));
 
 type MessageType = 'text' | 'options' | 'input' | 'upload' | 'preview_btn' | 'upload_audio';
 
@@ -1435,6 +1437,8 @@ export default function App() {
   const eventImage = EVENT_TYPES.find(e => e.id === eventData.eventType)?.image;
   const weddingStyle = people === peopleFor('wedding');
   const previewBanner = eventData.bannerImage || (weddingStyle ? '' : eventImage) || activeTemplate.image || DEFAULT_WEDDING_IMAGES.banner;
+  // The design's moving cover, unless the couple put their own photo there.
+  const film = weddingStyle && !eventData.bannerImage ? activeTemplate.film : undefined;
   // Photos the couple skipped are left out. Older invitations saved stock pictures when skipping; drop those too.
   const ownPhotos = (list?: string[]) => (list || []).filter(x => demo || !STOCK_PHOTOS.has(x));
   const previewGalleryPhotos = ownPhotos(eventData.galleryPhotos);
@@ -1451,7 +1455,7 @@ export default function App() {
   const coupleDisplayName = displayNames(people, eventData.groomName, eventData.brideName);
 
   return (
-    <div className={`min-h-screen max-w-2xl mx-auto ${isViewMode ? 'p-0' : 'p-4 md:p-6'} flex flex-col`} style={templateStyle(activeTemplate)}>
+    <div className={`min-h-screen ${isViewMode && activeTemplate.layout === 'emerald-munnar' ? '' : 'max-w-2xl'} mx-auto ${isViewMode ? 'p-0' : 'p-4 md:p-6'} flex flex-col`} style={templateStyle(activeTemplate)}>
       {!isViewMode && (
         <div className="flex-1 pb-24">
           <div className="sticky top-2 z-30 mb-6 flex justify-center">
@@ -1771,12 +1775,12 @@ export default function App() {
             )}
 
             {/* Generated Website Content */}
-            {activeTemplate.layout === 'cloud-nikah' ? (
+            {activeTemplate.layout ? (
               <div className={isViewMode ? 'flex-1 flex flex-col' : 'nk-contain flex-1 min-h-0 flex flex-col overflow-hidden'}>
               <div className={`flex-1 overflow-y-auto ${isViewMode ? '' : 'min-h-0'}`}>
                 <React.Suspense fallback={null}>
-                  <NikahTemplate
-                    data={fromEventData(eventData, activeTemplate.image)}
+                  {activeTemplate.layout === 'emerald-munnar' ? <MunnarInvite event={eventData} inviteId={inviteId} showRsvp={has('rsvp')} showMusic={has('music')} /> : <NikahTemplate
+                    data={fromEventData(eventData, activeTemplate.image, film)}
                     showRsvp={has('rsvp')}
                     showWishes={has('rsvp')}
                     showCountdown={has('countdown')}
@@ -1785,7 +1789,7 @@ export default function App() {
                       await addDoc(collection(db, 'invitations', inviteId, 'rsvps'), { ...r, dietary: '', timestamp: Date.now() });
                     } : undefined}
                     wishesPath={inviteId ? ['invitations', inviteId, 'wishes'] : undefined}
-                  />
+                  />}
                 </React.Suspense>
               </div>
               </div>
@@ -1838,15 +1842,15 @@ export default function App() {
                     location={eventData.location}
                   />
                 ) : (
-                <div className={`relative ${has('venue') ? 'h-[75vh] min-h-[480px]' : 'min-h-[100svh]'} ${darkHero ? 'bg-gray-900' : 'bg-[var(--paper)]'} w-full flex items-center justify-center overflow-hidden`}>
-                  <img 
+                <div className={`relative ${film ? 'h-[100svh] min-h-[560px] max-h-[900px] items-end' : `items-center ${has('venue') ? 'h-[75vh] min-h-[480px]' : 'min-h-[100svh]'}`} ${darkHero ? 'bg-gray-900' : 'bg-[var(--paper)]'} w-full flex justify-center overflow-hidden`}>
+                  {film ? <FilmLoop src={filmVideo(film)} poster={filmStill(film)} className="absolute inset-0 w-full h-full object-cover object-top" /> : <img 
                     src={previewBanner} 
                     alt="Hero" 
                     className={`art-zoom absolute inset-0 w-full h-full object-cover ${darkHero ? '' : 'opacity-40 blur-[2px]'}`}
-                  />
-                  <div className="absolute inset-0" style={{ background: darkHero ? `linear-gradient(rgba(0,0,0,.2), rgba(0,0,0,.45) 55%, rgba(0,0,0,.72) 88%, ${pageArt.colors.bg})` : `linear-gradient(${pageArt.colors.bg}66, ${pageArt.colors.bg}cc 70%, ${pageArt.colors.bg})` }}></div>
+                  />}
+                  <div className="absolute inset-0" style={{ background: film ? `linear-gradient(rgba(0,0,0,.12), transparent 22%, transparent 40%, ${pageArt.colors.bg}b3 64%, ${pageArt.colors.bg}e6 84%, ${pageArt.colors.bg})` : darkHero ? `linear-gradient(rgba(0,0,0,.2), rgba(0,0,0,.45) 55%, rgba(0,0,0,.72) 88%, ${pageArt.colors.bg})` : `linear-gradient(${pageArt.colors.bg}66, ${pageArt.colors.bg}cc 70%, ${pageArt.colors.bg})` }}></div>
                   
-                  <div className={`relative z-10 text-center p-6 ${darkHero ? '[&_h1]:!text-white [&_h3]:!text-white/90 [&_p]:!text-white/90 [&_a]:!text-white/90 [&_svg]:!text-[var(--line)]' : ''}`}>
+                  <div className={`relative z-10 text-center p-6 ${film ? '!pb-[84px] [&_p_svg]:hidden' : ''} ${darkHero ? '[&_h1]:!text-white [&_h3]:!text-white/90 [&_p]:!text-white/90 [&_a]:!text-white/90 [&_svg]:!text-[var(--line)]' : ''}`}>
                     <motion.div 
                       initial={{ opacity: 0, y: 30 }}
                       whileInView={{ opacity: 1, y: 0 }}
@@ -2301,7 +2305,7 @@ export default function App() {
             )}
 
             {/* Floating Map Button */}
-            {eventData.location && activeTemplate.layout !== 'cloud-nikah' ? (
+            {eventData.location && !activeTemplate.layout ? (
               <div className={`${isViewMode ? 'fixed' : 'absolute'} right-3 md:right-6 z-40 flex flex-col gap-3 ${!isViewMode ? 'bottom-28' : 'bottom-6'}`}>
                 {eventData.location && (
                   <button
@@ -2515,7 +2519,7 @@ export default function App() {
             data={eventData}
             people={people}
             has={has}
-            nikah={activeTemplate.layout === 'cloud-nikah'}
+            nikah={!!activeTemplate.layout}
             musicOptions={MUSIC_OPTIONS}
             compressOne={compressImage}
             compressMany={compressMany}

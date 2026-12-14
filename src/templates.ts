@@ -24,7 +24,9 @@ export interface InviteTemplate {
   // Colours for card / curtain designs.
   scene?: { from: string; to: string; petal: string; rose: string };
   // A design with its own full page component instead of the shared layout.
-  layout?: 'cloud-nikah';
+  layout?: 'cloud-nikah' | 'emerald-munnar';
+  // Moving wedding cover: the name of a film in public/films (see FilmLoop).
+  film?: string;
   // Gallery filter chip and "Top pick" badge.
   style?: DesignStyle;
   topPick?: boolean;
@@ -117,11 +119,12 @@ const FONTS = {
 
 export const TEMPLATES: InviteTemplate[] = [
   // Luxury
-  { id: 'cloud-nikah', name: 'Cloud Nikah', tier: 'luxury', tagline: 'Heaven in the clouds · Nikah', image: img('1499346030926-9a72daac6c63', 1200), accent: '#1f3358', accentDark: '#16254a', accentSoft: '#eef3fa', font: FONTS.cormorant, hero: 'light', layout: 'cloud-nikah', style: 'nikah', topPick: true },
+  { id: 'cloud-nikah', name: 'Cloud Nikah', tier: 'luxury', tagline: 'Heaven in the clouds · Nikah', image: img('1499346030926-9a72daac6c63', 1200), accent: '#1f3358', accentDark: '#16254a', accentSoft: '#eef3fa', font: FONTS.cormorant, hero: 'light', layout: 'cloud-nikah', film: 'cloud-nikah', style: 'nikah', topPick: true },
+  { id: 'emerald-munnar', name: 'Emerald Munnar', tier: 'luxury', tagline: 'Sunrise over misty tea hills', image: '/munnar/cover.jpg', accent: '#8A6A12', accentDark: '#0B2E26', accentSoft: '#FAF8F3', font: FONTS.cormorant, hero: 'light', layout: 'emerald-munnar', style: 'nikah', topPick: true },
   { id: 'floral-curtain', name: 'Floral Curtain', tier: 'luxury', tagline: 'Tap the bow, curtains open', image: img('1469371670807-013ccf25f16a', 1200), accent: '#a5728a', accentDark: '#6b4458', accentSoft: '#f7ebf0', font: FONTS.cormorant, hero: 'card', entrance: 'curtain', scene: { from: '#f8ecf1', to: '#ecdae6', petal: '#f4d3de', rose: '#e6a5b9' }, style: 'hindu', topPick: true },
   { id: 'lavender-curtain', name: 'Lavender Curtain', tier: 'luxury', tagline: 'Soft lilac curtain reveal', image: img('1513278974582-3e1b4a4fa21e', 1200), accent: '#8a72b0', accentDark: '#55457a', accentSoft: '#f1ebf8', font: FONTS.cormorant, hero: 'card', entrance: 'curtain', scene: { from: '#f3edf9', to: '#e3d8f0', petal: '#e2d5f2', rose: '#bfa8de' }, style: 'christian' },
-  { id: 'royal-noir', name: 'Royal Noir', tier: 'luxury', tagline: 'Black-tie elegance', image: img('1606216794074-735e91aa2c92', 1200), accent: '#b8913a', accentDark: '#94722a', accentSoft: '#f6efdf', font: FONTS.cinzel, hero: 'dark', style: 'nikah' },
-  { id: 'maharaja-gold', name: 'Maharaja Gold', tier: 'luxury', tagline: 'A palace celebration', image: img('1595407753234-0882f1e77954', 1200), accent: '#a8742a', accentDark: '#865a1e', accentSoft: '#f8eedd', font: FONTS.cormorant, hero: 'dark', style: 'hindu', topPick: true },
+  { id: 'royal-noir', name: 'Royal Noir', tier: 'luxury', tagline: 'Black-tie elegance', image: img('1606216794074-735e91aa2c92', 1200), accent: '#b8913a', accentDark: '#94722a', accentSoft: '#f6efdf', font: FONTS.cinzel, hero: 'dark', film: 'royal-noir', style: 'nikah' },
+  { id: 'maharaja-gold', name: 'Maharaja Gold', tier: 'luxury', tagline: 'A palace celebration', image: img('1595407753234-0882f1e77954', 1200), accent: '#a8742a', accentDark: '#865a1e', accentSoft: '#f8eedd', font: FONTS.cormorant, hero: 'dark', film: 'maharaja-gold', style: 'hindu', topPick: true },
   { id: 'midnight-veil', name: 'Midnight Veil', tier: 'luxury', tagline: 'Timeless black & white', image: img('1460978812857-470ed1c77af0', 1200), accent: '#3f3f46', accentDark: '#18181b', accentSoft: '#f1f1f2', font: FONTS.vibes, hero: 'dark', style: 'christian' },
   { id: 'golden-hour', name: 'Golden Hour', tier: 'luxury', tagline: 'Sunset in the fields', image: img('1546032996-6dfacbacbf3f', 1200), accent: '#c0782f', accentDark: '#9a5e22', accentSoft: '#fbefe2', font: FONTS.playfair, hero: 'dark', style: 'classic', topPick: true },
 

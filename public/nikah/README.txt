@@ -1,6 +1,5 @@
-Put the Nikah template assets here (paths are set in src/nikah/config.ts):
-  gate-bg.jpg      cover photo of the couple in clouds (portrait, ~1080x1920, compressed)
-  hero-clouds.mp4  hero background video (muted loop, under 3 MB)
-  hero-poster.jpg  first frame of the video
-  song.mp3         background music (loops)
+Optional Nikah files (paths are set in src/nikah/config.ts):
+  song.mp3         background music for the /nikah sample (loops)
   og.jpg           1200x630 link-preview image for WhatsApp
+The moving covers are in public/films: <name>.mp4 (full), <name>-small.mp4 (gallery), <name>.jpg (first picture).
+To give a design a film, add those three files and set film: '<name>' on it in src/templates.ts.

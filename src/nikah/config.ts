@@ -24,9 +24,9 @@ export const config = {
   wishesCollection: 'wishes',
   calendar: { start: '20261224T060000Z', end: '20261224T093000Z', title: 'Fidha & Kabeer Wedding' },
   assets: {
-    gateBg: '/nikah/gate-bg.jpg',
-    heroVideo: '/nikah/hero-clouds.mp4',
-    heroPoster: '/nikah/hero-poster.jpg',
+    gateBg: '/films/cloud-nikah.jpg',
+    heroVideo: '/films/cloud-nikah.mp4',
+    heroPoster: '/films/cloud-nikah.jpg',
     song: '/nikah/song.mp3',
   },
   credit: 'Made with love by Invitation',

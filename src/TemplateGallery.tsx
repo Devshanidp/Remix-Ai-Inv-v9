@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, BadgeCheck, Check, Heart, Mail, PencilLine, Plus
 import { DESIGN_STYLES, stylesFor, EVENT_TYPES, SAMPLE_COUPLE, TEMPLATES, TIERS, TIER_FEATURES, tierIncludes, tierPrice, PAYMENTS_ENABLED, type DesignStyle, type EventType, type InviteTemplate, type Tier } from './templates';
 import { FloralArch, sceneColors } from './GrandEntrance';
 import { peopleFor, type People } from './people';
+import { FilmLoop, filmStill, filmVideo } from './FilmLoop';
 import { ArtCover } from './art/ArtCover';
 
 
@@ -121,7 +122,7 @@ const DesignCover = ({ t, p, occasion, photo }: { t: InviteTemplate; p: People; 
   return (
     <div className="relative aspect-[10/17] rounded-[26px] overflow-hidden shadow-[0_10px_30px_rgba(60,20,30,0.12)]"
       style={t.hero === 'card' ? { background: `linear-gradient(180deg, ${sceneColors(t).from}, ${sceneColors(t).to})` } : { background: t.accentSoft }}>
-      <img src={photo || t.image} alt="" loading="lazy" className={`absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 ${t.hero === 'card' ? 'opacity-25' : ''}`} />
+      {t.film && !photo ? <FilmLoop src={filmVideo(t.film, true)} poster={filmStill(t.film)} className="absolute inset-0 w-full h-full object-cover" /> : <img src={photo || t.image} alt="" loading="lazy" className={`absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 ${t.hero === 'card' ? 'opacity-25' : ''}`} />}
       {t.hero === 'card' ? <FloralArch template={t} /> : <div className="absolute inset-0" style={{ background: overlay }} />}
       {t.layout === 'cloud-nikah' && <div className="absolute inset-3 rounded-[18px] border pointer-events-none" style={{ borderColor: 'rgba(195,161,91,.7)' }} />}
       <div className="absolute inset-0 flex flex-col items-center text-center px-3 md:px-5 pt-12 md:pt-16 pb-4 md:pb-6" style={{ color: ink }}>

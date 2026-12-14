@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { TEMPLATES, type DesignStyle, type InviteTemplate } from './templates';
+import { filmStill } from './FilmLoop';
 import { ArtCover } from './art/ArtCover';
 
 // Row of small covers under a design demo, to jump straight to another design of the same style.
@@ -20,7 +21,7 @@ export const DesignStrip = ({ style, selectedId, names, onPick }: {
           className={`shrink-0 w-[50px] h-[85px] rounded-lg overflow-hidden relative transition-transform hover:-translate-y-0.5 ${t.id === selectedId ? 'ring-2 ring-offset-2 ring-[#5e1526]' : 'ring-1 ring-black/10'}`}>
           {t.hero === 'art'
             ? <ArtCover template={t} text={{ names, top: '', occasion: '', wedding: false, date: '' }} />
-            : <img src={t.image.replace('w=1200', 'w=160')} alt="" loading="lazy" className="w-full h-full object-cover" />}
+            : <img src={t.film ? filmStill(t.film) : t.image.replace('w=1200', 'w=160')} alt="" loading="lazy" className="w-full h-full object-cover" />}
         </button>
       ))}
     </div>

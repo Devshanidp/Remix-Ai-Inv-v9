@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { addDoc, collection, limit, onSnapshot, orderBy, query, serverTimestamp, Timestamp } from 'firebase/firestore';
 import { db } from '../firebase';
 import { fromConfig, type NikahData } from './nikahData';
+import { FilmLoop } from '../FilmLoop';
 import './nikah.css';
 
 // "Cloud Nikah" template (id: cloud-nikah). All content comes from `data`; empty optional fields are hidden.
@@ -369,8 +370,9 @@ export default function NikahTemplate({ data, showRsvp = true, showWishes = true
         {/* Hero */}
         <section className="nk-hero" /* the default cover is the sky itself */>
           {!d.heroVideo && d.heroPoster && !d.heroPoster.includes('photo-1499346030926') && <div className="nk-hero-photo" style={{ backgroundImage: `url(${d.heroPoster})` }} />}
-          {d.heroVideo && <video autoPlay muted loop playsInline preload="metadata" poster={d.heroPoster || undefined} src={d.heroVideo} />}
-          <div className="nk-hero-fade" />
+          {/* The cover shows the film's first picture; opening it sets the film going. */}
+          {d.heroVideo && <FilmLoop src={d.heroVideo} poster={d.heroPoster} active={gate !== 'shown'} />}
+          <div className={`nk-hero-fade ${d.heroVideo ? 'mist' : ''}`} />
           <div className="absolute inset-x-0 bottom-0 px-6 pb-10 text-center">
             <p className="nk-cap mb-5" style={{ color: 'var(--soft)', fontSize: 11 }}>The wedding of</p>
             <Name title={d.brideTitle} name={d.brideFull} />
