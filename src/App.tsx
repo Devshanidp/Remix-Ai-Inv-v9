@@ -8,7 +8,8 @@ import { peopleFor, displayNames } from './people';
 import { EVENT_TYPES } from './templates';
 import { EditDetails, type EditableEvent } from './EditDetails';
 import { EventHome, PaymentModal, TemplatePicker } from './TemplateGallery';
-import { GrandEntrance, InvitationCard } from './GrandEntrance';
+import { InvitationCard } from './GrandEntrance';
+import { SignatureCurtain } from './curtains/SignatureCurtain';
 import { ClothCard, ClothSchedule, SilkEntrance, VelvetEntrance } from './curtains/ClothCurtains';
 import { PalaceCard, PalaceEntrance, PalaceFestivities } from './palace/RoyalPalace';
 import { ArtCover } from './art/ArtCover';
@@ -598,12 +599,13 @@ export default function App() {
   const [payFor, setPayFor] = useState<InviteTemplate | null>(null);
   // Curtain designs play their opening each time the invitation is shown.
   const [entranceDone, setEntranceDone] = useState(false);
+  const [curtainMoving, setCurtainMoving] = useState(false);
 
   
   // State for preview modal
   const [showPreview, setShowPreview] = useState(false);
   useEffect(() => {
-    if (showPreview) setEntranceDone(false);
+    if (showPreview) { setEntranceDone(false); setCurtainMoving(false); }
   }, [showPreview]);
 
   // State for RSVP form inside preview
@@ -1827,8 +1829,8 @@ export default function App() {
                   <div>
                     <div className="max-w-[480px] mx-auto">
                       <ArtCover
-                        // Curtain designs start their movement once the curtain is open.
-                        key={`${activeTemplate.id}-${entranceDone}`}
+                        // Curtain designs start their movement as the curtain opens.
+                        key={`${activeTemplate.id}-${curtainMoving}`}
                         live
                         template={activeTemplate}
                         photo={eventData.bannerImage || undefined}
@@ -2731,10 +2733,14 @@ export default function App() {
         )}
         {showPreview && activeTemplate.entrance === 'silk' && !entranceDone && <SilkEntrance key="silk" onOpened={() => setEntranceDone(true)} />}
         {showPreview && activeTemplate.entrance === 'curtain' && !entranceDone && (
-          <GrandEntrance
+          <SignatureCurtain
             key="entrance"
             template={activeTemplate}
+            names={[eventData.groomName || people.p1, ...(people.couple ? [eventData.brideName || people.p2 || ''] : [])]}
             onOpenStart={() => {
+              setCurtainMoving(true);
+              // Designs with a cover button of their own open it behind the curtain, so one tap is enough.
+              document.querySelector<HTMLElement>('[data-open-invite]')?.click();
               // Must run inside the tap so browsers allow sound.
               document.querySelector<HTMLAudioElement>('audio[data-bg-music]')?.play().catch(() => {});
             }}

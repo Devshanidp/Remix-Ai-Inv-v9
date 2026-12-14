@@ -73,13 +73,13 @@ const FONT = {
 type FontName = keyof typeof FONT;
 export const isScript = (font: string) => /cursive$/.test(font);
 
-type Row = [name: string, tier: Tier, style: DesignStyle, tagline: string, frame: Frame, motif: Motif, palette: PaletteName, font: FontName, extra?: 'curtain' | 'top'];
+type Row = [name: string, tier: Tier, style: DesignStyle, tagline: string, frame: Frame, motif: Motif, palette: PaletteName, font: FontName, extra?: 'top'];
 const L: Tier = 'luxury', P: Tier = 'premium', S: Tier = 'standard', B: Tier = 'basic';
 
 const ROWS: Row[] = [
   // ---- Nikah
   ['Emerald Mihrab', L, 'nikah', 'Deep green and gold arch', 'mughal', 'lantern', 'emerald', 'cormorant', 'top'],
-  ['Pearl Nikah', L, 'nikah', 'Ivory curtains and gold lattice', 'jali', 'crescent', 'ivory', 'pinyon', 'curtain'],
+  ['Pearl Nikah', L, 'nikah', 'Ivory curtains and gold lattice', 'jali', 'crescent', 'ivory', 'pinyon'],
   ['Midnight Crescent', P, 'nikah', 'Gold moon on a navy sky', 'stars', 'mosque', 'navy', 'cinzel'],
   ['Mint Mughal', P, 'nikah', 'Soft green palace arch', 'mughal', 'star8', 'mint', 'cormorant'],
   ['Noor', P, 'nikah', 'Golden rays of light', 'rays', 'crescent', 'ivory', 'marcellus'],
@@ -122,13 +122,13 @@ const ROWS: Row[] = [
   ['Terracotta Mihrab', P, 'nikah', 'Earthy palace arch', 'mughal', 'star8', 'terra', 'cormorant'],
 
   ['Black Mihrab', L, 'nikah', 'Black palace arch, gold mosque', 'mughal', 'mosque', 'noir', 'cormorant', 'top'],
-  ['Pearl Garden', L, 'nikah', 'Curtains open to an ivory wreath', 'wreath', 'crescent', 'ivory', 'vibes', 'curtain'],
+  ['Pearl Garden', L, 'nikah', 'Curtains open to an ivory wreath', 'wreath', 'crescent', 'ivory', 'vibes'],
   ['Royal Plum', L, 'nikah', 'Plum palace arch and lantern', 'mughal', 'lantern', 'plum', 'pinyon'],
-  ['Blush Palace', L, 'nikah', 'Pink curtains, palace arch', 'mughal', 'crescent', 'blush', 'vibes', 'curtain'],
+  ['Blush Palace', L, 'nikah', 'Pink curtains, palace arch', 'mughal', 'crescent', 'blush', 'vibes'],
   ['Sultan Lattice', L, 'nikah', 'Gold lattice on navy', 'jali', 'star8', 'navy', 'cinzel'],
-  ['Lavender Nikah', L, 'nikah', 'Lilac curtains and flowers', 'wreath', 'lantern', 'lilac', 'pinyon', 'curtain'],
+  ['Lavender Nikah', L, 'nikah', 'Lilac curtains and flowers', 'wreath', 'lantern', 'lilac', 'pinyon'],
   ['Burgundy Court', L, 'nikah', 'Maroon with gold lattice', 'jali', 'crescent', 'maroon', 'cormorant'],
-  ['Mint Pavilion', L, 'nikah', 'Green curtains, mosque in flowers', 'corners', 'mosque', 'mint', 'parisienne', 'curtain'],
+  ['Mint Pavilion', L, 'nikah', 'Green curtains, mosque in flowers', 'corners', 'mosque', 'mint', 'parisienne'],
   ['Emerald Night', L, 'nikah', 'Gold stars on deep green', 'stars', 'crescent', 'emerald', 'italiana'],
   ['Peacock Mihrab', L, 'nikah', 'Peacock-blue palace arch', 'mughal', 'mosque', 'peacock', 'playfair'],
 
@@ -175,15 +175,15 @@ const ROWS: Row[] = [
   ['Noir Mandala', P, 'hindu', 'Gold mandala on black', 'jali', 'mandala', 'noir', 'italiana'],
 
   ['Mysore Palace', L, 'hindu', 'Maroon palace, royal elephant', 'mughal', 'elephant', 'maroon', 'cormorant'],
-  ['Lotus Curtain', L, 'hindu', 'Pink curtains open to a lotus', 'wreath', 'lotus', 'blush', 'vibes', 'curtain'],
+  ['Lotus Curtain', L, 'hindu', 'Pink curtains open to a lotus', 'wreath', 'lotus', 'blush', 'vibes'],
   ['Tirupati Gold', L, 'hindu', 'Black and gold temple', 'temple', 'gopuram', 'noir', 'cinzel'],
-  ['Peacock Curtain', L, 'hindu', 'Teal curtains, peacock feather', 'mughal', 'peacock', 'teal', 'playfair', 'curtain'],
+  ['Peacock Curtain', L, 'hindu', 'Teal curtains, peacock feather', 'mughal', 'peacock', 'teal', 'playfair'],
   ['Sapphire Mandap', L, 'hindu', 'Navy pillars, gold kalash', 'temple', 'kalash', 'navy', 'cormorant'],
   ['Royal Toran', L, 'hindu', 'Plum with strings of flowers', 'garland', 'elephant', 'plum', 'rozha'],
-  ['Saffron Curtain', L, 'hindu', 'Saffron curtains and golden Om', 'garland', 'om', 'saffron', 'marcellus', 'curtain'],
+  ['Saffron Curtain', L, 'hindu', 'Saffron curtains and golden Om', 'garland', 'om', 'saffron', 'marcellus'],
   ['Emerald Haveli', L, 'hindu', 'Dark green arch and lamp', 'mughal', 'diya', 'emerald', 'playfair'],
   ['Starlit Mandap', L, 'hindu', 'Mandala among gold stars', 'stars', 'mandala', 'plum', 'italiana'],
-  ['Ivory Temple', L, 'hindu', 'Ivory curtains, temple pillars', 'temple', 'om', 'ivory', 'pinyon', 'curtain'],
+  ['Ivory Temple', L, 'hindu', 'Ivory curtains, temple pillars', 'temple', 'om', 'ivory', 'pinyon'],
 
   // ---- Christian
   ['Cathedral Light', L, 'christian', 'Stained glass window', 'gothic', 'cross', 'lilac', 'cormorant', 'top'],
@@ -227,21 +227,21 @@ const ROWS: Row[] = [
   ['Covenant', P, 'christian', 'Bible and olive leaves', 'sprigs', 'book', 'sage', 'cormorant'],
 
   ['Sapphire Cathedral', L, 'christian', 'Navy stained glass window', 'gothic', 'cross', 'navy', 'cinzel'],
-  ['Dove Curtain', L, 'christian', 'Ivory curtains open to a dove', 'wreath', 'dove', 'ivory', 'vibes', 'curtain'],
+  ['Dove Curtain', L, 'christian', 'Ivory curtains open to a dove', 'wreath', 'dove', 'ivory', 'vibes'],
   ['Burgundy Chapel', L, 'christian', 'Maroon window, gold chapel', 'gothic', 'church', 'maroon', 'cormorant'],
-  ['Lily Curtain', L, 'christian', 'Green curtains and white lilies', 'corners', 'lily', 'mint', 'pinyon', 'curtain'],
+  ['Lily Curtain', L, 'christian', 'Green curtains and white lilies', 'corners', 'lily', 'mint', 'pinyon'],
   ['Emerald Cathedral', L, 'christian', 'Deep green church window', 'gothic', 'bells', 'emerald', 'playfair'],
-  ['Powder Blue Vows', L, 'christian', 'Blue curtains and flowers', 'wreath', 'cross', 'dusty', 'parisienne', 'curtain'],
+  ['Powder Blue Vows', L, 'christian', 'Blue curtains and flowers', 'wreath', 'cross', 'dusty', 'parisienne'],
   ['Heavenly Stars', L, 'christian', 'Dove among gold stars', 'stars', 'dove', 'noir', 'italiana'],
-  ['Rose Cathedral', L, 'christian', 'Pink curtains, church window', 'gothic', 'rings', 'blush', 'vibes', 'curtain'],
+  ['Rose Cathedral', L, 'christian', 'Pink curtains, church window', 'gothic', 'rings', 'blush', 'vibes'],
   ['Golden Altar', L, 'christian', 'Candlelight in golden rays', 'rays', 'candle', 'noir', 'cormorant'],
   ['Plum Chapel', L, 'christian', 'Plum and gold art deco', 'deco', 'church', 'plum', 'poiret'],
 
   // ---- Classic
   ['Gatsby Gold', L, 'classic', 'Black and gold art deco', 'deco', 'monogram', 'noir', 'poiret', 'top'],
-  ['Ivory Monogram', L, 'classic', 'Your initials in a gold seal', 'wreath', 'monogram', 'ivory', 'cormorant', 'curtain'],
+  ['Ivory Monogram', L, 'classic', 'Your initials in a gold seal', 'wreath', 'monogram', 'ivory', 'cormorant'],
   ['Bordeaux Roses', L, 'classic', 'Wine roses on cream', 'corners', 'monogram', 'wine', 'pinyon'],
-  ['English Garden', L, 'classic', 'Garden wreath in blush', 'wreath', 'rose', 'blush', 'vibes', 'curtain'],
+  ['English Garden', L, 'classic', 'Garden wreath in blush', 'wreath', 'rose', 'blush', 'vibes'],
   ['Sapphire Evening', L, 'classic', 'Navy, stars and gold', 'stars', 'rings', 'navy', 'italiana'],
   ['Emerald Estate', L, 'classic', 'Old-world green and gold', 'deco', 'sprig', 'emerald', 'cinzel'],
   ['Dusty Blue Letters', P, 'classic', 'Powder blue botanicals', 'sprigs', 'monogram', 'dusty', 'pinyon', 'top'],
@@ -262,7 +262,7 @@ const ROWS: Row[] = [
 
   // ---- Haldi
   ['Golden Haldi', L, 'haldi', 'Marigold strings and turmeric', 'garland', 'bowl', 'marigold', 'rozha', 'top'],
-  ['Genda Phool', L, 'haldi', 'A full marigold wreath', 'wreath', 'sun', 'marigold', 'vibes', 'curtain'],
+  ['Genda Phool', L, 'haldi', 'A full marigold wreath', 'wreath', 'sun', 'marigold', 'vibes'],
   ['Haldi Haveli', L, 'haldi', 'Courtyard arch in saffron', 'mughal', 'marigold', 'saffron', 'cormorant'],
   ['Sunshine Haldi', P, 'haldi', 'Bright rays of yellow', 'rays', 'sun', 'marigold', 'pacifico'],
   ['Mehendi & Haldi', P, 'haldi', 'Green leaves, golden flowers', 'corners', 'bowl', 'jungle', 'vibes'],
@@ -277,7 +277,7 @@ const ROWS: Row[] = [
   // ---- Birthday
   ['Golden Birthday', L, 'birthday', 'Black, gold and a crown', 'deco', 'crown', 'noir', 'poiret', 'top'],
   ['Starry Night Party', L, 'birthday', 'Gold stars on midnight', 'stars', 'cake', 'night', 'fredoka'],
-  ['Princess Garden', L, 'birthday', 'Pink flowers and a crown', 'wreath', 'crown', 'candy', 'vibes', 'curtain'],
+  ['Princess Garden', L, 'birthday', 'Pink flowers and a crown', 'wreath', 'crown', 'candy', 'vibes'],
   ['Balloon Party', P, 'birthday', 'Bright balloons everywhere', 'balloons', 'cake', 'party', 'fredoka', 'top'],
   ['Jungle Birthday', P, 'birthday', 'Leaves and a little bear', 'sprigs', 'teddy', 'jungle', 'fredoka'],
   ['Sweet Candy', P, 'birthday', 'Pink scallops and cake', 'scallop', 'cake', 'candy', 'pacifico'],
@@ -291,7 +291,7 @@ const ROWS: Row[] = [
   // ---- Baby shower
   ['Dreamy Clouds', L, 'baby', 'Moon and soft clouds', 'clouds', 'moon', 'dusty', 'vibes', 'top'],
   ['Twinkle Little Star', L, 'baby', 'Stars over a sleepy moon', 'stars', 'moon', 'night', 'parisienne'],
-  ['Blooming Baby', L, 'baby', 'Pram in a flower wreath', 'wreath', 'pram', 'peach', 'vibes', 'curtain'],
+  ['Blooming Baby', L, 'baby', 'Pram in a flower wreath', 'wreath', 'pram', 'peach', 'vibes'],
   ['Teddy Picnic', P, 'baby', 'Bear and warm gingham', 'gingham', 'teddy', 'cocoa', 'fredoka', 'top'],
   ['Over the Rainbow', P, 'baby', 'Boho rainbow', 'clouds', 'rainbow', 'peach', 'pacifico'],
   ['Little Safari', P, 'baby', 'Green leaves and teddy', 'sprigs', 'teddy', 'sage', 'fredoka'],
@@ -305,7 +305,7 @@ const ROWS: Row[] = [
   // ---- Housewarming
   ['Griha Pravesh', L, 'home', 'Toran, kalash and blessings', 'garland', 'kalash', 'maroon', 'rozha', 'top'],
   ['Grand Doorway', L, 'home', 'Palace arch in emerald', 'mughal', 'door', 'emerald', 'cormorant'],
-  ['Garden Villa', L, 'home', 'Home in a green wreath', 'wreath', 'house', 'sage', 'pinyon', 'curtain'],
+  ['Garden Villa', L, 'home', 'Home in a green wreath', 'wreath', 'house', 'sage', 'pinyon'],
   ['Sunrise Home', P, 'home', 'Morning rays over the roof', 'rays', 'house', 'marigold', 'marcellus'],
   ['New Keys', P, 'home', 'Gold key on navy', 'deco', 'key', 'navy', 'poiret', 'top'],
   ['Hillside Home', P, 'home', 'A house on the hills', 'hills', 'sun', 'sage', 'italiana'],
@@ -334,7 +334,6 @@ export const ART_TEMPLATES: InviteTemplate[] = ROWS.map(([name, tier, style, tag
     font: FONT[font],
     hero: 'art',
     art: { frame, motif, colors: c },
-    ...(extra === 'curtain' ? { entrance: 'curtain' as const, scene: { from: c.bg, to: c.bg2, petal: c.b, rose: c.a } } : {}),
     ...(extra === 'top' ? { topPick: true } : {}),
   };
 });

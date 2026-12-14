@@ -335,7 +335,7 @@ export default function EmeraldMunnarTemplate({
                   <motion.div {...rise(0.65)}>
                     <Ornament className="my-4" />
                     <p className="text-[20px] font-semibold lining-nums">{dateText}</p>
-                    <button type="button" onClick={open} className={`${DARK_BUTTON} mt-6`}>Open invitation</button>
+                    <button type="button" data-open-invite onClick={open} className={`${DARK_BUTTON} mt-6`}>Open invitation</button>
                   </motion.div>
                 </div>
               </div>

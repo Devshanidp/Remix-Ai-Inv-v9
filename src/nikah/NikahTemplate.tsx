@@ -354,7 +354,7 @@ export default function NikahTemplate({ data, showRsvp = true, showWishes = true
               <p className="nk-big">{d.groomShort}</p>
               <Rule />
               {d.dayText && <p style={{ fontStyle: 'italic', fontWeight: 600, fontSize: 19, color: 'var(--navy)' }}>{d.dayText}</p>}
-              <button type="button" onClick={open} className="nk-btn nk-btn-navy mt-6" style={{ minWidth: 216 }}>Open Invitation</button>
+              <button type="button" data-open-invite onClick={open} className="nk-btn nk-btn-navy mt-6" style={{ minWidth: 216 }}>Open Invitation</button>
             </div>
           </div>
         </div>
