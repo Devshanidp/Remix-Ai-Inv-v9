@@ -9,6 +9,7 @@ import { EVENT_TYPES } from './templates';
 import { EditDetails, type EditableEvent } from './EditDetails';
 import { EventHome, PaymentModal, TemplatePicker } from './TemplateGallery';
 import { GrandEntrance, InvitationCard } from './GrandEntrance';
+import { ClothCard, ClothSchedule, SilkEntrance, VelvetEntrance } from './curtains/ClothCurtains';
 import { PalaceCard, PalaceEntrance, PalaceFestivities } from './palace/RoyalPalace';
 import { ArtCover } from './art/ArtCover';
 import { ArtPage, artOf, themeVars } from './art/PageArt';
@@ -1855,6 +1856,20 @@ export default function App() {
                     onFestivities={said(eventData.schedule) ? () => scrollToPart('invite-schedule') : undefined}
                     onCloseDoors={() => setEntranceDone(false)}
                   />
+                ) : activeTemplate.hero === 'velvet' || activeTemplate.hero === 'silk' ? (
+                  <ClothCard
+                    key={activeTemplate.id}
+                    cloth={activeTemplate.hero}
+                    names={[eventData.groomName || people.p1, ...(people.couple ? [eventData.brideName || people.p2 || ''] : [])]}
+                    top={people.cardTop} occasion={eventData.occasion} wedding={people.couple && people.parents}
+                    date={eventData.date} time={eventData.time} location={eventData.location} photo={eventData.bannerImage || undefined}
+                    onReply={has('rsvp') ? () => {
+                      if (rsvpState === 'idle') setRsvpState('filling');
+                      scrollToPart('invite-rsvp');
+                    } : undefined}
+                    onSchedule={said(eventData.schedule) ? () => scrollToPart('invite-schedule') : undefined}
+                    onReplay={() => setEntranceDone(false)}
+                  />
                 ) : activeTemplate.hero === 'card' ? (
                   <InvitationCard
                     template={activeTemplate}
@@ -2142,7 +2157,7 @@ export default function App() {
                         <div className="text-gray-600 whitespace-pre-line leading-relaxed">
                           {(!eventData.schedule || eventData.schedule.toLowerCase() === 'skip') ? (
                             <span className="italic opacity-50">No schedule added. Click the pencil icon to add one.</span>
-                          ) : activeTemplate.hero === 'palace' ? <PalaceFestivities schedule={eventData.schedule} /> : (
+                          ) : activeTemplate.hero === 'palace' ? <PalaceFestivities schedule={eventData.schedule} /> : activeTemplate.hero === 'velvet' || activeTemplate.hero === 'silk' ? <ClothSchedule schedule={eventData.schedule} /> : (
                             eventData.schedule
                           )}
                         </div>
@@ -2703,6 +2718,18 @@ export default function App() {
             onOpened={() => setEntranceDone(true)}
           />
         )}
+        {showPreview && activeTemplate.entrance === 'velvet' && !entranceDone && (
+          <VelvetEntrance
+            key="velvet"
+            names={[eventData.groomName || people.p1, ...(people.couple ? [eventData.brideName || people.p2 || ''] : [])]}
+            date={eventData.date}
+            onOpenStart={() => {
+              document.querySelector<HTMLAudioElement>('audio[data-bg-music]')?.play().catch(() => {});
+            }}
+            onOpened={() => setEntranceDone(true)}
+          />
+        )}
+        {showPreview && activeTemplate.entrance === 'silk' && !entranceDone && <SilkEntrance key="silk" onOpened={() => setEntranceDone(true)} />}
         {showPreview && activeTemplate.entrance === 'curtain' && !entranceDone && (
           <GrandEntrance
             key="entrance"

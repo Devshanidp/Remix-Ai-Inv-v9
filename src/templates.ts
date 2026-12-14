@@ -18,11 +18,13 @@ export interface InviteTemplate {
   // 'card' = pastel invitation card inside a floral arch.
   // 'art' = illustrated cover drawn from `art` (see src/art).
   // 'palace' = gold-framed card behind palace doors (see src/palace).
-  hero: 'light' | 'dark' | 'card' | 'art' | 'palace';
+  // 'velvet' and 'silk' = invitation card behind cloth curtains (see src/curtains).
+  hero: 'light' | 'dark' | 'card' | 'art' | 'palace' | 'velvet' | 'silk';
   art?: { frame: Frame; motif: Motif; colors: Palette };
   // 'curtain' = guests tap a bow and satin curtains open before the invite shows.
   // 'palace' = carved palace doors swing open when the gold medallion is tapped.
-  entrance?: 'curtain' | 'palace';
+  // 'velvet' = burgundy curtains part when the wax seal is tapped. 'silk' = a sheer veil blows open by itself.
+  entrance?: 'curtain' | 'palace' | 'velvet' | 'silk';
   // Colours for card / curtain designs.
   scene?: { from: string; to: string; petal: string; rose: string };
   // A design with its own full page component instead of the shared layout.
@@ -125,6 +127,8 @@ export const TEMPLATES: InviteTemplate[] = [
   { id: 'white-rose-nikah', name: 'White Rose Nikah', tier: 'luxury', tagline: 'White roses and a castle in the mist', image: img('1499346030926-9a72daac6c63', 1200), accent: '#1f3358', accentDark: '#16254a', accentSoft: '#eef3fa', font: FONTS.cormorant, hero: 'light', layout: 'cloud-nikah', film: 'white-rose', style: 'nikah', topPick: true },
   { id: 'emerald-munnar', name: 'Emerald Munnar', tier: 'luxury', tagline: 'Sunrise over misty tea hills', image: '/munnar/cover.jpg', accent: '#8A6A12', accentDark: '#0B2E26', accentSoft: '#FAF8F3', font: FONTS.cormorant, hero: 'light', layout: 'emerald-munnar', style: 'nikah', topPick: true },
   { id: 'royal-palace', name: 'Royal Palace', tier: 'luxury', tagline: 'Golden palace doors swing open', image: '/palace/cover.jpg', accent: '#8F6319', accentDark: '#4A2E04', accentSoft: '#F7EAD2', font: FONTS.cormorant, hero: 'palace', entrance: 'palace', style: 'hindu', topPick: true },
+  { id: 'royal-velvet', name: 'Royal Velvet', tier: 'luxury', tagline: 'Velvet curtains and a gold wax seal', image: '/velvet/cover.jpg', accent: '#7A1530', accentDark: '#3B0714', accentSoft: '#F7EDE6', font: FONTS.cormorant, hero: 'velvet', entrance: 'velvet', style: 'classic', topPick: true },
+  { id: 'silk-organza', name: 'Silk Organza', tier: 'luxury', tagline: 'A sheer silk veil drifts open', image: '/silk/cover.jpg', accent: '#8A6530', accentDark: '#5E4518', accentSoft: '#F8F0E1', font: FONTS.cormorant, hero: 'silk', entrance: 'silk', style: 'christian', topPick: true },
   { id: 'floral-curtain', name: 'Floral Curtain', tier: 'luxury', tagline: 'Tap the bow, curtains open', image: img('1469371670807-013ccf25f16a', 1200), accent: '#a5728a', accentDark: '#6b4458', accentSoft: '#f7ebf0', font: FONTS.cormorant, hero: 'card', entrance: 'curtain', scene: { from: '#f8ecf1', to: '#ecdae6', petal: '#f4d3de', rose: '#e6a5b9' }, style: 'hindu', topPick: true },
   { id: 'lavender-curtain', name: 'Lavender Curtain', tier: 'luxury', tagline: 'Soft lilac curtain reveal', image: img('1513278974582-3e1b4a4fa21e', 1200), accent: '#8a72b0', accentDark: '#55457a', accentSoft: '#f1ebf8', font: FONTS.cormorant, hero: 'card', entrance: 'curtain', scene: { from: '#f3edf9', to: '#e3d8f0', petal: '#e2d5f2', rose: '#bfa8de' }, style: 'christian' },
   { id: 'royal-noir', name: 'Royal Noir', tier: 'luxury', tagline: 'Black-tie elegance', image: img('1606216794074-735e91aa2c92', 1200), accent: '#b8913a', accentDark: '#94722a', accentSoft: '#f6efdf', font: FONTS.cinzel, hero: 'dark', film: 'royal-noir', style: 'nikah' },

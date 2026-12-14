@@ -86,7 +86,7 @@ const Door = ({ side }: { side: 'left' | 'right' }) => {
 };
 
 /* ---------- The opening ---------- */
-const initial = (name: string) => [...name.trim().replace(/^((dr|adv|er|prof|mr|mrs|ms)\.?|the)\s+/i, '')][0]?.toUpperCase() || '';
+export const initial = (name: string) => [...name.trim().replace(/^((dr|adv|er|prof|mr|mrs|ms)\.?|the)\s+/i, '')][0]?.toUpperCase() || '';
 
 export const PalaceEntrance = ({ names, onOpenStart, onOpened }: { names: string[]; onOpenStart?: () => void; onOpened: () => void }) => {
   const [open, setOpen] = useState(false);
@@ -163,17 +163,21 @@ const Flourish = ({ className = '' }: { className?: string }) => (
   </svg>
 );
 
-export const PalaceCard = ({ names, top, occasion, wedding, date, time, location, photo, onAccept, onFestivities, onCloseDoors }: {
-  names: string[]; top: string; occasion: string; wedding: boolean; date: string; time: string; location: string; photo?: string;
-  onAccept?: () => void; onFestivities?: () => void; onCloseDoors: () => void;
-}) => {
+export const cardFacts = (date: string, time: string, location: string): { k: string; v: string; s?: string }[] => {
   const day = date ? new Date(`${date}T00:00:00`) : null;
   const [venue, ...rest] = (location || '').split(',').map(s => s.trim());
-  const facts = [
+  return [
     { k: day ? day.toLocaleDateString('en-GB', { weekday: 'long' }) : 'Date', v: day ? day.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : 'To be announced' },
     ...(time ? [{ k: 'Time', v: new Date(`2000-01-01T${time}`).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) }] : []),
     ...(venue ? [{ k: 'Venue', v: venue, s: rest.join(', ') }] : []),
   ];
+};
+
+export const PalaceCard = ({ names, top, occasion, wedding, date, time, location, photo, onAccept, onFestivities, onCloseDoors }: {
+  names: string[]; top: string; occasion: string; wedding: boolean; date: string; time: string; location: string; photo?: string;
+  onAccept?: () => void; onFestivities?: () => void; onCloseDoors: () => void;
+}) => {
+  const facts = cardFacts(date, time, location);
   const long = Math.max(...names.map(n => n.length)) > 9;
   return (
     <section className="relative min-h-[100svh] flex items-center px-3 py-16" style={{ background: 'radial-gradient(circle at 50% 15%, #FFF8E4 0%, #F9EED6 50%, #EBD9B6 100%)' }}>
@@ -200,7 +204,7 @@ export const PalaceCard = ({ names, top, occasion, wedding, date, time, location
             {facts.map(f => (
               <div key={f.k} className="py-4">
                 <dt className="text-[17px] text-[#7A5110] font-medium">{f.k}</dt>
-                <dd className="text-[25px] leading-tight font-semibold lining-nums [overflow-wrap:anywhere]">{f.v}{'s' in f && f.s && <span className="block text-[18px] font-medium">{f.s}</span>}</dd>
+                <dd className="text-[25px] leading-tight font-semibold lining-nums [overflow-wrap:anywhere]">{f.v}{f.s && <span className="block text-[18px] font-medium">{f.s}</span>}</dd>
               </div>
             ))}
           </dl>
@@ -215,17 +219,19 @@ export const PalaceCard = ({ names, top, occasion, wedding, date, time, location
 };
 
 /* ---------- The customer's schedule as cards ---------- */
-const icon = (title: string) => /lunch|dinner|feast|banquet|sadya|food|breakfast|tea/i.test(title) ? Utensils : /music|sangeet|dance|dj|reception|party|cocktail/i.test(title) ? Music : Sparkles;
+export const scheduleIcon = (title: string) => /lunch|dinner|feast|banquet|sadya|food|breakfast|tea/i.test(title) ? Utensils : /music|sangeet|dance|dj|reception|party|cocktail/i.test(title) ? Music : Sparkles;
 // "10:30 AM - Ceremony, 12:30 PM - Lunch" or one line each, also "10 AM: Baraat". Other text stays as written.
-export const PalaceFestivities = ({ schedule }: { schedule: string }) => {
-  const items = schedule.split(/\n|,(?=\s*\d)/).map(s => s.trim()).filter(Boolean).map(line => {
+export const parseSchedule = (schedule: string) => schedule.split(/\n|,(?=\s*\d)/).map(s => s.trim()).filter(Boolean).map(line => {
     const m = line.match(/^(\d{1,2}(?:[:.]\d{2})?\s*(?:[ap]\.?m\.?)?)\s*[-–—:]\s*(.+)$/i);
     return m ? { time: m[1].trim(), title: m[2] } : { time: '', title: line };
   });
+
+export const PalaceFestivities = ({ schedule }: { schedule: string }) => {
+  const items = parseSchedule(schedule);
   return (
     <ul className="space-y-3" style={SERIF}>
       {items.map((x, i) => {
-        const Icon = icon(x.title);
+        const Icon = scheduleIcon(x.title);
         return (
           <li key={i} className="flex items-center gap-4 text-left bg-white/70 border border-[#C59B43]/40 p-4">
             <span className="shrink-0 size-11 rounded-full bg-amber-50 border border-[#C59B43]/40 flex items-center justify-center"><Icon size={19} className="text-[#8F6319]" /></span>
