@@ -21,10 +21,16 @@ export type Invite = {
 export const isValidId = (id: string | null): id is string => !!id && /^[A-Za-z0-9-]{3,80}$/.test(id);
 
 // Reads the invitation through the Firestore REST API (rules allow public reads).
-export async function getInvite(id: string): Promise<Invite | null> {
+const TEXT_FIELDS = ['occasion', 'eventType', 'groomName', 'brideName', 'date', 'time', 'location'];
+
+// Reads only the fields the preview needs: invites also hold big gallery photos,
+// which made the preview slow enough for WhatsApp to give up on it.
+export async function getInvite(id: string, withPhotos = false): Promise<Invite | null> {
   const db = encodeURIComponent(config.firestoreDatabaseId || '(default)');
-  const url = `https://firestore.googleapis.com/v1/projects/${config.projectId}/databases/${db}/documents/invitations/${id}?key=${config.apiKey}`;
-  const res = await fetch(url);
+  const url = `https://firestore.googleapis.com/v1/projects/${config.projectId}/databases/${db}/documents/invitations/${id}?key=${config.apiKey}`
+    + [...TEXT_FIELDS, ...(withPhotos ? ['groomPhoto', 'bridePhoto'] : [])].map(f => `&mask.fieldPaths=${f}`).join('');
+  const res = await fetch(url, { signal: AbortSignal.timeout(5000) }).catch(() => null);
+  if (!res) return null;
   if (!res.ok) return null;
   const doc = await res.json();
   const f = doc.fields || {};

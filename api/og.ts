@@ -8,8 +8,9 @@ export const config = { runtime: 'edge' };
 
 const ROSE = '#c97b7b';
 const INK = '#2b2b2b';
-// Laid out on a 600px grid, rendered at 540px so the PNG stays under WhatsApp's ~300KB preview limit.
-const SIZE = 540;
+// Laid out on a 600px grid, rendered at 400px: with real photos a 540px PNG came to
+// 250-290KB, right at WhatsApp's ~300KB limit, and WhatsApp then shows no image.
+const SIZE = 400;
 const k = SIZE / 600;
 const px = (n: number) => Math.round(n * k);
 const PHOTO_W = px(236);
@@ -26,7 +27,7 @@ async function loadPhoto(src: string, fallback: string): Promise<string | null> 
   if (!url) return null;
   if (url.startsWith('data:image/')) return url;
   try {
-    const res = await fetch(url);
+    const res = await fetch(url, { signal: AbortSignal.timeout(4000) });
     const type = res.headers.get('content-type') || '';
     if (!res.ok || !type.startsWith('image/')) return null;
     const buf = new Uint8Array(await res.arrayBuffer());
@@ -78,7 +79,7 @@ function card(i: Invite, groom: string | null, bride: string | null) {
 
 export default async function handler(req: Request) {
   const id = new URL(req.url).searchParams.get('id');
-  const invite = isValidId(id) ? await getInvite(id) : null;
+  const invite = isValidId(id) ? await getInvite(id, true) : null;
   const data: Invite = invite || {
     occasion: 'Wedding', eventType: '', groomName: '', brideName: '', date: '', time: '', location: '', groomPhoto: '', bridePhoto: '',
   };
