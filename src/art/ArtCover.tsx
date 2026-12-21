@@ -2,7 +2,7 @@ import React from 'react';
 import type { InviteTemplate } from '../templates';
 import { isScript, type Frame } from './artTemplates';
 import { FrameArt, H, W } from './frames';
-import { CoverMotion, motifClass, openingClass } from './motion';
+import { CoverMotion, FestivePetals, Kolam, MandalaHalo, motifClass, openingClass } from './motion';
 import { MotifArt } from './motifs';
 import './art.css';
 
@@ -44,19 +44,22 @@ export const ArtCover = ({ template: t, text, photo, live }: { template: InviteT
   const caps: React.CSSProperties = { fontFamily: playful ? '"Fredoka", sans-serif' : '"Marcellus", "Cinzel", serif', letterSpacing: '0.12em', textTransform: 'uppercase', fontSize: '3.3cqw', lineHeight: 1.6 };
   const nikah = text.wedding && t.style === 'nikah';
   const hindu = text.wedding && t.style === 'hindu';
+  const festive = live && t.style === 'hindu';
 
   return (
     <div className={`relative w-full overflow-hidden ${live ? 'art-live' : ''}`} style={{ containerType: 'inline-size', aspectRatio: `${W} / ${H}`, background: `linear-gradient(180deg, ${c.bg}, ${c.bg2})`, color: c.ink }}>
       <svg viewBox={`0 0 ${W} ${H}`} className={`absolute inset-0 w-full h-full ${live ? openingClass(frame) : ''}`} aria-hidden><FrameArt frame={frame} c={c} id={id} /></svg>
       {live && <CoverMotion frame={frame} c={c} />}
+      {festive && <><FestivePetals /><Kolam c={c} /></>}
       <div className={`absolute inset-0 flex flex-col ${left ? 'items-start text-left' : 'items-center text-center'} ${live ? 'art-in' : ''}`}
         style={{ padding: `${top}cqw ${side}cqw ${bottom}cqw`, justifyContent: rays ? 'flex-start' : left ? 'space-between' : 'center' }}>
         {photo && !left ? (
           <img src={photo} alt="" className="object-cover shrink-0"
             style={{ width: rays ? '32cqw' : tight ? '25cqw' : '31cqw', height: rays ? '32cqw' : tight ? '26cqw' : frame === 'hills' ? '31cqw' : '35cqw', borderRadius: rays ? '50%' : '16cqw 16cqw 2cqw 2cqw', border: `0.8cqw solid ${c.line}` }} />
         ) : motif !== 'none' && (
-          <div className="shrink-0" style={{ width: `${pic}cqw`, height: `${pic}cqw` }} aria-hidden>
-            <svg viewBox="-16 -16 32 32" className={`w-full h-full ${live ? motifClass(motif) : ''}`}>
+          <div className="shrink-0 relative" style={{ width: `${pic}cqw`, height: `${pic}cqw` }} aria-hidden>
+            {festive && <MandalaHalo c={c} />}
+            <svg viewBox="-16 -16 32 32" className={`relative w-full h-full ${live ? motifClass(motif) : ''}`}>
               <MotifArt motif={motif} c={c} initials={names.map(n => n.replace(/^The\s+/i, '').charAt(0).toUpperCase())} />
             </svg>
           </div>
@@ -69,7 +72,7 @@ export const ArtCover = ({ template: t, text, photo, live }: { template: InviteT
         </div>
         {left && photo && <img src={photo} alt="" className="object-cover shrink-0" style={{ width: '44cqw', height: '34cqw' }} />}
 
-        <div style={{ fontFamily: t.font, fontSize: `${size}cqw`, lineHeight: isScript(t.font) ? 1.15 : 1.06, margin: '3cqw 0', maxWidth: '100%', overflowWrap: 'break-word' }}>
+        <div className={festive ? 'art-shine' : undefined} style={{ ['--ink' as any]: c.ink, ['--l' as any]: c.line, fontFamily: t.font, fontSize: `${size}cqw`, lineHeight: isScript(t.font) ? 1.15 : 1.06, margin: '3cqw 0', maxWidth: '100%', overflowWrap: 'break-word' }}>
           {names.map((n, i) => (
             <React.Fragment key={i}>
               {i > 0 && <p className={live ? 'art-amp' : undefined} style={{ fontSize: '6.4cqw', lineHeight: 1.2, color: c.line, fontFamily: '"Playfair Display", serif', fontStyle: 'italic' }}>&amp;</p>}

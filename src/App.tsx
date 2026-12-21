@@ -17,6 +17,7 @@ import { ArtPage, artOf, themeVars } from './art/PageArt';
 import { DemoPage } from './DemoPage';
 import { demoData } from './demoCouples';
 import { FilmLoop, filmStill, filmVideo } from './FilmLoop';
+import { HinduExtras } from './art/motion';
 import { fromEventData } from './nikah/nikahData';
 const NikahTemplate = React.lazy(() => import('./nikah/NikahTemplate'));
 const MunnarInvite = React.lazy(() => import('./munnar/MunnarInvite'));
@@ -1447,6 +1448,7 @@ export default function App() {
 
   const activeTemplate = getTemplate(eventData.templateId || DEFAULT_TEMPLATE_ID);
   const darkHero = activeTemplate.hero === 'dark';
+  const hinduFx = activeTemplate.style === 'hindu' && activeTemplate.hero !== 'art';
   const sections = tierSections(activeTemplate.tier);
   const has = (sec: Section) => sections.includes(sec);
   const people = peopleFor(eventData.eventType);
@@ -1825,6 +1827,9 @@ export default function App() {
                 )}
 
                 {/* Hero Section */}
+                {/* Hindu designs not drawn by ArtCover get its gold extras laid over them. */}
+                <div className={hinduFx ? 'relative art-live art-hindu-fx' : undefined} style={hinduFx ? { containerType: 'inline-size', ['--ink' as any]: 'currentColor', ['--l' as any]: pageArt.colors.line } : undefined}>
+                {hinduFx && <div className="absolute inset-0 z-20 pointer-events-none overflow-hidden" aria-hidden><HinduExtras c={pageArt.colors} halo={activeTemplate.hero === 'light'} /></div>}
                 {activeTemplate.hero === 'art' ? (
                   <div>
                     <div className="max-w-[480px] mx-auto">
@@ -1947,6 +1952,7 @@ export default function App() {
                   </div>
                 </div>
                 )}
+                </div>
 
                 {/* Countdown Section */}
                 {has('countdown') && eventData.date && (
