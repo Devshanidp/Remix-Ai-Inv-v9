@@ -1,32 +1,36 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
 
 @layer base {
-  html {
-    scroll-behavior: smooth;
-    background-color: #f6f3ee;
+  :root {
+    --font-sans: "Quicksand", ui-sans-serif, system-ui, sans-serif;
   }
 
   body {
-    font-family: 'Jost', system-ui, -apple-system, sans-serif;
-    color: #22252b;
-    overflow-x: hidden;
+    background-color: #0d0b0e;
+    color: #4a4a4a;
   }
 }
 
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+/* Invitation theme. The chosen template overrides these on the invitation preview. */
+:root {
+  --accent: #9b1c2e;
+  --accent-dark: #7a1424;
+  --accent-soft: #efe8fb;
 }
 
-.subtle-grain {
-  background-image: radial-gradient(rgba(169, 128, 60, 0.06) 1px, transparent 0);
-  background-size: 24px 24px;
+/* Horizontal chip rows without a visible scrollbar. */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Cloud Nikah in the app's preview: keep its full-screen cover between the header and the action bar. */
+.nk-contain {
+  transform: translateZ(0);
+  --nk-h: calc(100dvh - 144px);
 }
+
+/* Guest view inside the demo phone: scrolls like a phone, without a desktop scrollbar. */
+html.in-demo { scrollbar-width: none; }
+html.in-demo::-webkit-scrollbar { display: none; }
 
 /* Live Ambient Motion Keyframes */
 @keyframes floatPetal {
@@ -160,15 +164,4 @@
 
 .anim-shimmer {
   animation: shimmerLine 5.2s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
 }
