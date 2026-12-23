@@ -4,8 +4,7 @@ import { ImageResponse } from '@vercel/og';
 import { getInvite, isValidId, formatWhen, DEFAULT_GROOM, DEFAULT_BRIDE, type Invite } from './_invite';
 import { peopleFor } from '../src/people';
 
-// Node, not edge: edge responses are streamed without a Content-Length, and WhatsApp may skip such images.
-export const config = { runtime: 'nodejs' };
+export const config = { runtime: 'edge' };
 
 const ROSE = '#c97b7b';
 const INK = '#2b2b2b';
@@ -78,7 +77,7 @@ function card(i: Invite, groom: string | null, bride: string | null) {
   ].filter(Boolean)));
 }
 
-export async function GET(req: Request) {
+export default async function handler(req: Request) {
   const q = new URL(req.url).searchParams;
   // /og/v4/<id>.png arrives as f=<id>.png.
   const id = q.get('id') || q.get('f')?.replace(/\.png$/, '') || null;
