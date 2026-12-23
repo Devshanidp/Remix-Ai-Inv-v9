@@ -101,11 +101,36 @@
 @keyframes art-dot { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: scale(1); } }
 .art-d-festive { opacity: .8; box-shadow: inset 0 0 .6cqw rgba(0,0,0,.12); }
 
+/* Light seam: a glowing line down the middle that pulses, then opens out and fades. */
+.art-seam { position: absolute; top: 6%; bottom: 4%; left: 50%; width: 1.4cqw; translate: -50% 0; z-index: 30; pointer-events: none;
+  background: linear-gradient(180deg, transparent, #fff6d6 28%, #ffe9a8 72%, transparent); filter: blur(.7cqw); mix-blend-mode: screen;
+  opacity: 0; animation: art-seam 3.2s .2s ease-in-out forwards; }
+@keyframes art-seam {
+  0% { opacity: 0; transform: scaleX(.6); }
+  15% { opacity: .9; }
+  32% { opacity: .5; }
+  50% { opacity: .95; transform: scaleX(1); }
+  100% { opacity: 0; transform: scaleX(70); }
+}
+
+/* The same seam glowing through the closed curtain or doors, until the guest taps. */
+.art-seam-wait { position: fixed; top: 6%; bottom: 4%; left: 50%; width: 4px; translate: -50% 0; z-index: 9999; pointer-events: none; border-radius: 4px;
+  background: linear-gradient(180deg, transparent, #fffbe8 22%, #ffe9a8 78%, transparent); filter: blur(1px) drop-shadow(0 0 6px #ffd56b) drop-shadow(0 0 14px rgba(255,200,90,.8));
+  opacity: .85; animation: art-seam-pulse 2.4s ease-in-out infinite; }
+@keyframes art-seam-pulse { 50% { opacity: .4; } }
+
+/* String lights across the top. */
+.art-lights { position: absolute; left: 0; top: 0; width: 100%; height: 9cqw; z-index: 25; pointer-events: none; overflow: visible; }
+.art-bulb { animation: art-bulb 3s ease-in-out infinite; }
+@keyframes art-bulb { 50% { opacity: .4; } }
+
 @media (prefers-reduced-motion: reduce) {
   .art-halo { opacity: .55; }
   .art-shine p { color: var(--ink); background: none; }
   .art-kolam-line { stroke-dashoffset: 0; }
   .art-kolam-dot { opacity: 1; }
+  .art-seam { display: none; }
+  .art-seam-wait { animation: none; }
   .art-zoom { animation: none; }
   .art-live *, .art-live { animation: none !important; }
   .art-door, .art-veil, .art-d { display: none; }

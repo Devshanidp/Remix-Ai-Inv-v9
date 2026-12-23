@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Send, Image as ImageIcon, Upload, Eye, X, Check, MapPin, Calendar, Share2, Copy, Users, Wand2, Settings, Pencil, Music, Play, Pause, UtensilsCrossed } from 'lucide-react';
@@ -1829,7 +1830,7 @@ export default function App() {
                 {/* Hero Section */}
                 {/* Hindu designs not drawn by ArtCover get its gold extras laid over them. */}
                 <div className={hinduFx ? 'relative art-live art-hindu-fx' : undefined} style={hinduFx ? { containerType: 'inline-size', ['--ink' as any]: 'currentColor', ['--l' as any]: pageArt.colors.line } : undefined}>
-                {hinduFx && <div className="absolute inset-0 z-20 pointer-events-none overflow-hidden" aria-hidden><HinduExtras c={pageArt.colors} halo={activeTemplate.hero === 'light'} /></div>}
+                {hinduFx && <div key={`fx-${curtainMoving}-${entranceDone}`} className="absolute inset-0 z-20 pointer-events-none overflow-hidden" aria-hidden><HinduExtras c={pageArt.colors} halo={activeTemplate.hero === 'light'} /></div>}
                 {activeTemplate.hero === 'art' ? (
                   <div>
                     <div className="max-w-[480px] mx-auto">
@@ -2721,6 +2722,7 @@ export default function App() {
             key="palace"
             names={[eventData.groomName || people.p1, ...(people.couple ? [eventData.brideName || people.p2 || ''] : [])]}
             onOpenStart={() => {
+              setCurtainMoving(true);
               document.querySelector<HTMLAudioElement>('audio[data-bg-music]')?.play().catch(() => {});
             }}
             onOpened={() => setEntranceDone(true)}
@@ -2732,6 +2734,7 @@ export default function App() {
             names={[eventData.groomName || people.p1, ...(people.couple ? [eventData.brideName || people.p2 || ''] : [])]}
             date={eventData.date}
             onOpenStart={() => {
+              setCurtainMoving(true);
               document.querySelector<HTMLAudioElement>('audio[data-bg-music]')?.play().catch(() => {});
             }}
             onOpened={() => setEntranceDone(true)}
@@ -2754,6 +2757,10 @@ export default function App() {
           />
         )}
       </AnimatePresence>
+      {/* Hindu designs: warm light glowing through the gap until the entrance opens. */}
+      {showPreview && activeTemplate.style === 'hindu' && activeTemplate.entrance && activeTemplate.entrance !== 'silk' && !entranceDone && !curtainMoving && (
+        createPortal(<div className="art-seam-wait" aria-hidden />, document.body)
+      )}
 
       {/* Change Design Modal */}
       <AnimatePresence>

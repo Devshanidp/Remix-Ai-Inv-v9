@@ -2,7 +2,7 @@ import React from 'react';
 import type { InviteTemplate } from '../templates';
 import { isScript, type Frame } from './artTemplates';
 import { FrameArt, H, W } from './frames';
-import { CoverMotion, FestivePetals, Kolam, MandalaHalo, motifClass, openingClass } from './motion';
+import { CoverMotion, FestivePetals, Kolam, LightSeam, MandalaHalo, StringLights, motifClass, openingClass } from './motion';
 import { MotifArt } from './motifs';
 import './art.css';
 
@@ -50,7 +50,7 @@ export const ArtCover = ({ template: t, text, photo, live }: { template: InviteT
     <div className={`relative w-full overflow-hidden ${live ? 'art-live' : ''}`} style={{ containerType: 'inline-size', aspectRatio: `${W} / ${H}`, background: `linear-gradient(180deg, ${c.bg}, ${c.bg2})`, color: c.ink }}>
       <svg viewBox={`0 0 ${W} ${H}`} className={`absolute inset-0 w-full h-full ${live ? openingClass(frame) : ''}`} aria-hidden><FrameArt frame={frame} c={c} id={id} /></svg>
       {live && <CoverMotion frame={frame} c={c} />}
-      {festive && <><FestivePetals /><Kolam c={c} /></>}
+      {festive && <><LightSeam /><StringLights c={c} /><FestivePetals /><Kolam c={c} /></>}
       <div className={`absolute inset-0 flex flex-col ${left ? 'items-start text-left' : 'items-center text-center'} ${live ? 'art-in' : ''}`}
         style={{ padding: `${top}cqw ${side}cqw ${bottom}cqw`, justifyContent: rays ? 'flex-start' : left ? 'space-between' : 'center' }}>
         {photo && !left ? (

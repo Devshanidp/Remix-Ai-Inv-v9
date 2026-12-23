@@ -110,8 +110,42 @@ export const FestivePetals = () => (
 );
 
 // The same extras for Hindu designs drawn outside ArtCover: a halo at the top, petals and the kolam.
+// A seam of warm light down the middle that opens out and fades, like doors parting. Plays once.
+export const LightSeam = () => <div className="art-seam" aria-hidden />;
+
+// Two drooping strands of fairy lights across the top, bulbs twinkling in turn.
+export const StringLights = ({ c }: { c: Palette }) => {
+  const N = 11;
+  const strand = (y0: number, sag: number, off: number) => {
+    const pts = range(N).map(i => {
+      const x = 4 + (i * 92) / (N - 1) + off;
+      const t = (x - 4) / 92;
+      return { x, y: y0 + sag * 4 * t * (1 - t) };
+    });
+    return { d: `M0 ${y0 - 1} Q 50 ${y0 + sag * 2} 100 ${y0 - 1}`, pts };
+  };
+  const a = strand(3, 6, 0), b = strand(1.5, 3.5, 4.6);
+  return (
+    <svg viewBox="0 0 100 14" preserveAspectRatio="none" className="art-lights" aria-hidden>
+      {[b, a].map((s, k) => (
+        <g key={k} opacity={k ? 1 : 0.7}>
+          <path d={s.d} fill="none" stroke={c.line} strokeWidth="0.3" opacity="0.85" />
+          {s.pts.map((p, i) => (
+            <g key={i} className="art-bulb" style={{ animationDelay: `${((i * 7 + k * 3) % 11) * 0.27}s` }}>
+              <circle cx={p.x} cy={p.y + 0.9} r="2" fill="#ffd98a" opacity="0.45" />
+              <circle cx={p.x} cy={p.y + 0.9} r="0.8" fill="#fff4cf" />
+            </g>
+          ))}
+        </g>
+      ))}
+    </svg>
+  );
+};
+
 export const HinduExtras = ({ c, halo }: { c: Palette; halo?: boolean }) => (
   <>
+    <LightSeam />
+    <StringLights c={c} />
     {halo && <div className="art-fx-halo"><MandalaHalo c={c} /></div>}
     <FestivePetals />
     <Kolam c={c} />
