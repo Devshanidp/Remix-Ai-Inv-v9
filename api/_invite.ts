@@ -1,6 +1,6 @@
 // Shared helpers for the link-preview functions (files starting with _ are not routes).
-import config from '../firebase-applet-config.json';
-import { peopleFor, displayNames } from '../src/people';
+import config from '../firebase-applet-config.json' with { type: 'json' };
+import { peopleFor, displayNames } from '../src/people.js';
 
 export const DEFAULT_GROOM = 'https://images.unsplash.com/photo-1550005809-91ad75fb315f?auto=format&fit=crop&w=400&q=80';
 export const DEFAULT_BRIDE = 'https://images.unsplash.com/photo-1585241920473-b472eb9ffbae?auto=format&fit=crop&w=400&q=80';

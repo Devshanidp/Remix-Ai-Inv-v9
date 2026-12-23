@@ -1,6 +1,6 @@
 // GET /i/<inviteId> (rewritten to /api/invite?id=...) -> the app's index.html with
 // per-invite Open Graph tags, so WhatsApp etc. show the couple's photos and names.
-import { getInvite, isValidId, coupleName, formatWhen } from './_invite';
+import { getInvite, isValidId, coupleName, formatWhen } from './_invite.js';
 
 export const config = { runtime: 'edge' };
 
