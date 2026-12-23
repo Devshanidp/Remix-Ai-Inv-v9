@@ -18,6 +18,10 @@
   ],
   "rewrites": [
     {
+      "source": "/og/v4/(?<id>[A-Za-z0-9-]+)\\.png",
+      "destination": "/api/og?id=$id&v=4"
+    },
+    {
       "source": "/i/:id",
       "destination": "/api/invite?id=:id"
     },

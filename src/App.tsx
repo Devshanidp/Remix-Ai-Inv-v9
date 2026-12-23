@@ -1274,7 +1274,7 @@ export default function App() {
     const coupleNames = eventData.groomName
       ? displayNames(peopleFor(eventData.eventType), eventData.groomName, eventData.brideName)
       : 'Our celebration';
-    const message = `You're invited to ${eventData.occasion || 'our special event'}! 🎉\n\n${coupleNames}\n\nView the invitation and RSVP here:\n${shareUrl}`;
+    const message = `You're invited to ${eventData.occasion || 'our special event'}!\n\n${coupleNames}\n\nView the invitation and RSVP here:\n${shareUrl}`;
     return `https://wa.me/?text=${encodeURIComponent(message)}`;
   };
 

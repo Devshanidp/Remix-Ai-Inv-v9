@@ -89,9 +89,13 @@ export default async function handler(req: Request) {
     loadPhoto(data.groomPhoto, wedding && !invite ? DEFAULT_GROOM : ''),
     loadPhoto(data.bridePhoto, wedding && !invite ? DEFAULT_BRIDE : ''),
   ]);
-  return new ImageResponse(card(data, groom, bride) as any, {
-    width: SIZE,
-    height: SIZE,
-    headers: { 'Cache-Control': 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400' },
+  // Sent whole with its length: WhatsApp skips preview images streamed without a Content-Length.
+  const png = await new ImageResponse(card(data, groom, bride) as any, { width: SIZE, height: SIZE }).arrayBuffer();
+  return new Response(png, {
+    headers: {
+      'Content-Type': 'image/png',
+      'Content-Length': String(png.byteLength),
+      'Cache-Control': 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400',
+    },
   });
 }

@@ -21,7 +21,7 @@ export default async function handler(req: Request) {
     const title = `${coupleName(invite)} — ${invite.occasion || 'Wedding'} Invitation`;
     const details = [formatWhen(invite), invite.location].filter(Boolean).join(' · ');
     const description = `${details ? details + '. ' : ''}Tap to view the invitation and RSVP.`;
-    const image = `${origin}/api/og?id=${id}&v=3`; // bump v when the card design changes
+    const image = `${origin}/og/v4/${id}.png`; // bump v when the card design changes
     const pageUrl = `${origin}/i/${id}`;
 
     const tags = [
