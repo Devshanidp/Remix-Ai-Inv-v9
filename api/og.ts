@@ -78,7 +78,9 @@ function card(i: Invite, groom: string | null, bride: string | null) {
 }
 
 export default async function handler(req: Request) {
-  const id = new URL(req.url).searchParams.get('id');
+  const q = new URL(req.url).searchParams;
+  // /og/v4/<id>.png arrives as f=<id>.png.
+  const id = q.get('id') || q.get('f')?.replace(/\.png$/, '') || null;
   const invite = isValidId(id) ? await getInvite(id, true) : null;
   const data: Invite = invite || {
     occasion: 'Wedding', eventType: '', groomName: '', brideName: '', date: '', time: '', location: '', groomPhoto: '', bridePhoto: '',
