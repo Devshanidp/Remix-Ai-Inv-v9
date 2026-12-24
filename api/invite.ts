@@ -21,7 +21,7 @@ export default async function handler(req: Request) {
     const title = `${coupleName(invite)} — ${invite.occasion || 'Wedding'} Invitation`;
     const details = [formatWhen(invite), invite.location].filter(Boolean).join(' · ');
     const description = `${details ? details + '. ' : ''}Tap to view the invitation and RSVP.`;
-    const image = `${origin}/og/v4/${id}.png`; // bump v when the card design changes
+    const image = `${origin}/og/v5/${id}.jpg`; // bump v when the card design changes
     const pageUrl = `${origin}/i/${id}`;
 
     const tags = [
@@ -34,7 +34,7 @@ export default async function handler(req: Request) {
       `<meta property="og:image:alt" content="${esc(title)}" />`,
       `<meta property="og:image:width" content="400" />`,
       `<meta property="og:image:height" content="400" />`,
-      `<meta property="og:image:type" content="image/png" />`,
+      `<meta property="og:image:type" content="image/jpeg" />`,
       `<meta property="og:url" content="${esc(pageUrl)}" />`,
       `<meta property="og:type" content="website" />`,
       `<meta name="twitter:card" content="summary" />`,

@@ -1,6 +1,8 @@
 // GET /api/og?id=<inviteId> -> square "Save the Date" preview image with the couple's photos.
 // Square so WhatsApp's small square thumbnail shows the whole card instead of a cropped middle.
 import { ImageResponse } from '@vercel/og';
+import { PNG } from 'pngjs';
+import jpeg from 'jpeg-js';
 import { getInvite, isValidId, formatWhen, DEFAULT_GROOM, DEFAULT_BRIDE, type Invite } from './_invite.js';
 import { peopleFor } from '../src/people.js';
 
@@ -80,8 +82,8 @@ function card(i: Invite, groom: string | null, bride: string | null) {
 
 export async function GET(req: Request) {
   const q = new URL(req.url).searchParams;
-  // /og/v4/<id>.png arrives as f=<id>.png.
-  const id = q.get('id') || q.get('f')?.replace(/\.png$/, '') || null;
+  // /og/v5/<id>.jpg arrives as f=<id>.jpg.
+  const id = q.get('id') || q.get('f')?.replace(/\.(png|jpg)$/, '') || null;
   const invite = isValidId(id) ? await getInvite(id, true) : null;
   const data: Invite = invite || {
     occasion: 'Wedding', eventType: '', groomName: '', brideName: '', date: '', time: '', location: '', groomPhoto: '', bridePhoto: '',
@@ -92,13 +94,25 @@ export async function GET(req: Request) {
     loadPhoto(data.groomPhoto, wedding && !invite ? DEFAULT_GROOM : ''),
     loadPhoto(data.bridePhoto, wedding && !invite ? DEFAULT_BRIDE : ''),
   ]);
-  // Sent whole with its length: WhatsApp skips preview images streamed without a Content-Length.
   const png = await new ImageResponse(card(data, groom, bride) as any, { width: SIZE, height: SIZE }).arrayBuffer();
-  return new Response(png, {
+  // A small JPEG on white, sent whole with its length: WhatsApp's phone app is fussy about large,
+  // transparent or streamed preview images, and gives up on slow ones.
+  const img = PNG.sync.read(Buffer.from(png));
+  const rgba = img.data;
+  for (let i = 0; i < rgba.length; i += 4) {
+    const a = rgba[i + 3] / 255;
+    rgba[i] = rgba[i] * a + 255 * (1 - a);
+    rgba[i + 1] = rgba[i + 1] * a + 255 * (1 - a);
+    rgba[i + 2] = rgba[i + 2] * a + 255 * (1 - a);
+    rgba[i + 3] = 255;
+  }
+  const jpg = jpeg.encode({ data: rgba, width: img.width, height: img.height }, 84).data;
+  return new Response(new Uint8Array(jpg), {
     headers: {
-      'Content-Type': 'image/png',
-      'Content-Length': String(png.byteLength),
-      'Cache-Control': 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400',
+      'Content-Type': 'image/jpeg',
+      'Content-Length': String(jpg.byteLength),
+      // Kept a day at the edge; the app also warms it when the Share box opens.
+      'Cache-Control': 'public, max-age=300, s-maxage=86400, stale-while-revalidate=604800',
     },
   });
 }

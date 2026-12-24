@@ -29,7 +29,7 @@ export interface InviteTemplate {
   // Colours for card / curtain designs.
   scene?: { from: string; to: string; petal: string; rose: string };
   // A design with its own full page component instead of the shared layout.
-  layout?: 'cloud-nikah' | 'emerald-munnar';
+  layout?: 'cloud-nikah' | 'emerald-munnar' | 'silk-bow';
   // Moving wedding cover: the name of a film in public/films (see FilmLoop).
   film?: string;
   // Gallery filter chip and "Top pick" badge.
@@ -126,6 +126,10 @@ const ALL: InviteTemplate[] = [
   // Luxury
   { id: 'cloud-nikah', name: 'Cloud Nikah', tier: 'luxury', tagline: 'Heaven in the clouds · Nikah', image: img('1499346030926-9a72daac6c63', 1200), accent: '#1f3358', accentDark: '#16254a', accentSoft: '#eef3fa', font: FONTS.cormorant, hero: 'light', layout: 'cloud-nikah', film: 'cloud-nikah', style: 'nikah', topPick: true },
   { id: 'white-rose-nikah', name: 'White Rose Nikah', tier: 'luxury', tagline: 'White roses and a castle in the mist', image: img('1499346030926-9a72daac6c63', 1200), accent: '#1f3358', accentDark: '#16254a', accentSoft: '#eef3fa', font: FONTS.cormorant, hero: 'light', layout: 'cloud-nikah', film: 'white-rose', style: 'nikah', topPick: true },
+  // Silk Bow (see src/silkbow): untie the bow, the silk falls away; booklet, calendar heart, hand-fans.
+  { id: 'silk-bow-hindu', name: 'Silk Bow', tier: 'luxury', tagline: 'Untie the satin bow · lilac silk', image: '/silkbow/hero-hindu.webp', accent: '#8E2A6E', accentDark: '#5A1A48', accentSoft: '#F4ECF7', font: FONTS.cormorant, hero: 'light', layout: 'silk-bow', style: 'hindu', topPick: true },
+  { id: 'silk-bow-nikah', name: 'Silk Bow Nikah', tier: 'luxury', tagline: 'Untie the satin bow · lilac silk', image: '/silkbow/hero-nikah.webp', accent: '#8E2A6E', accentDark: '#5A1A48', accentSoft: '#F4ECF7', font: FONTS.cormorant, hero: 'light', layout: 'silk-bow', style: 'nikah', topPick: true },
+  { id: 'silk-bow-christian', name: 'Silk Bow Christian', tier: 'luxury', tagline: 'Untie the satin bow · lilac silk', image: '/silkbow/hero-christian.webp', accent: '#8E2A6E', accentDark: '#5A1A48', accentSoft: '#F4ECF7', font: FONTS.cormorant, hero: 'light', layout: 'silk-bow', style: 'christian', topPick: true },
   { id: 'emerald-munnar', name: 'Emerald Munnar', tier: 'luxury', tagline: 'Sunrise over misty tea hills', image: '/munnar/cover.jpg', accent: '#8A6A12', accentDark: '#0B2E26', accentSoft: '#FAF8F3', font: FONTS.cormorant, hero: 'light', layout: 'emerald-munnar', style: 'nikah', topPick: true },
   { id: 'royal-palace', name: 'Royal Palace', tier: 'luxury', tagline: 'Golden palace doors swing open', image: '/palace/cover.jpg', accent: '#8F6319', accentDark: '#4A2E04', accentSoft: '#F7EAD2', font: FONTS.cormorant, hero: 'palace', entrance: 'palace', style: 'hindu', topPick: true },
   { id: 'royal-velvet', name: 'Royal Velvet', tier: 'luxury', tagline: 'Velvet curtains and a gold wax seal', image: '/velvet/cover.jpg', accent: '#7A1530', accentDark: '#3B0714', accentSoft: '#F7EDE6', font: FONTS.cormorant, hero: 'velvet', entrance: 'velvet', style: 'classic', topPick: true },

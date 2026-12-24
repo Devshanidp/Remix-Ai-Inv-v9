@@ -18,8 +18,8 @@
   ],
   "rewrites": [
     {
-      "source": "/og/v4/:f",
-      "destination": "/api/og?f=:f&v=4"
+      "source": "/og/v5/:f",
+      "destination": "/api/og?f=:f&v=5"
     },
     {
       "source": "/i/:id",

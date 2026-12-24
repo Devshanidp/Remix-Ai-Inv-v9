@@ -22,6 +22,7 @@ import { HinduExtras } from './art/motion';
 import { fromEventData } from './nikah/nikahData';
 const NikahTemplate = React.lazy(() => import('./nikah/NikahTemplate'));
 const MunnarInvite = React.lazy(() => import('./munnar/MunnarInvite'));
+const SilkBowInvite = React.lazy(() => import('./silkbow/SilkBowInvite'));
 
 type MessageType = 'text' | 'options' | 'input' | 'upload' | 'preview_btn' | 'upload_audio';
 
@@ -508,11 +509,21 @@ const MusicPlayer = ({ url, name, isViewMode, isPublished, hasRsvps }: { url: st
     const onPause = () => setIsPlaying(false);
     audio.addEventListener('play', onPlay);
     audio.addEventListener('pause', onPause);
+    // Guests opening the link: start the song straight away where the browser allows it,
+    // otherwise on their first tap, swipe or key press anywhere on the page.
+    const kick = () => { if (audio.paused) audio.play().then(stop, () => {}); };
+    const evs = ['pointerdown', 'touchstart', 'click', 'keydown'] as const;
+    const stop = () => evs.forEach(e => document.removeEventListener(e, kick, true));
+    if (isViewMode) {
+      evs.forEach(e => document.addEventListener(e, kick, { capture: true, passive: true }));
+      audio.play().then(stop, () => {});
+    }
     return () => {
+      stop();
       audio.removeEventListener('play', onPlay);
       audio.removeEventListener('pause', onPause);
     };
-  }, [url]);
+  }, [url, isViewMode]);
 
   if (!url) return null;
 
@@ -1326,7 +1337,9 @@ export default function App() {
       
       const newUrl = `${window.location.origin}/i/${finalId}`;
       window.history.pushState({ path: newUrl }, '', newUrl);
-      
+
+      // Build the link-preview card now, so it is ready (cached) by the time WhatsApp asks for it.
+      fetch(`/og/v5/${finalId}.jpg`, { cache: 'no-store' }).catch(() => {});
       setShowShareModal(true);
     } catch (error: any) {
       console.error("Error publishing", error);
@@ -1798,7 +1811,7 @@ export default function App() {
               <div className={isViewMode ? 'flex-1 flex flex-col' : 'nk-contain flex-1 min-h-0 flex flex-col overflow-hidden'}>
               <div className={`flex-1 overflow-y-auto ${isViewMode ? '' : 'min-h-0'}`}>
                 <React.Suspense fallback={null}>
-                  {activeTemplate.layout === 'emerald-munnar' ? <MunnarInvite event={eventData} inviteId={inviteId} showRsvp={has('rsvp')} showMusic={has('music')} /> : <NikahTemplate
+                  {activeTemplate.layout === 'silk-bow' ? <SilkBowInvite faith={activeTemplate.style === 'nikah' ? 'nikah' : activeTemplate.style === 'christian' ? 'christian' : 'hindu'} event={eventData} inviteId={inviteId} showRsvp={has('rsvp')} showMusic={has('music')} /> : activeTemplate.layout === 'emerald-munnar' ? <MunnarInvite event={eventData} inviteId={inviteId} showRsvp={has('rsvp')} showMusic={has('music')} /> : <NikahTemplate
                     data={fromEventData(eventData, activeTemplate.image, film)}
                     showRsvp={has('rsvp')}
                     showWishes={has('rsvp')}
