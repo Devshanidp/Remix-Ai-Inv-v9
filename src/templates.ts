@@ -93,12 +93,12 @@ export const EVENT_TYPES: EventType[] = [
 export const TIERS: { id: Tier; label: string; price: number }[] = [
   {
     id: 'luxury',
-    price: 999,
+    price: 1499,
     label: 'Luxury',
   },
   {
     id: 'premium',
-    price: 599,
+    price: 699,
     label: 'Premium',
   },
   {
@@ -108,7 +108,7 @@ export const TIERS: { id: Tier; label: string; price: number }[] = [
   },
   {
     id: 'basic',
-    price: 0,
+    price: 199,
     label: 'Basic',
   },
 ];
@@ -128,8 +128,8 @@ const ALL: InviteTemplate[] = [
   { id: 'white-rose-nikah', name: 'White Rose Nikah', tier: 'luxury', tagline: 'White roses and a castle in the mist', image: img('1499346030926-9a72daac6c63', 1200), accent: '#1f3358', accentDark: '#16254a', accentSoft: '#eef3fa', font: FONTS.cormorant, hero: 'light', layout: 'cloud-nikah', film: 'white-rose', style: 'nikah', topPick: true },
   // Silk Bow (see src/silkbow): untie the bow, the silk falls away; booklet, calendar heart, hand-fans.
   { id: 'silk-bow-hindu', name: 'Silk Bow', tier: 'luxury', tagline: 'Untie the satin bow · lilac silk', image: '/silkbow/hero-hindu.webp', accent: '#8E2A6E', accentDark: '#5A1A48', accentSoft: '#F4ECF7', font: FONTS.cormorant, hero: 'light', layout: 'silk-bow', style: 'hindu', topPick: true },
-  { id: 'silk-bow-nikah', name: 'Silk Bow Nikah', tier: 'luxury', tagline: 'Untie the satin bow · lilac silk', image: '/silkbow/hero-nikah.webp', accent: '#8E2A6E', accentDark: '#5A1A48', accentSoft: '#F4ECF7', font: FONTS.cormorant, hero: 'light', layout: 'silk-bow', style: 'nikah', topPick: true },
-  { id: 'silk-bow-christian', name: 'Silk Bow Christian', tier: 'luxury', tagline: 'Untie the satin bow · lilac silk', image: '/silkbow/hero-christian.webp', accent: '#8E2A6E', accentDark: '#5A1A48', accentSoft: '#F4ECF7', font: FONTS.cormorant, hero: 'light', layout: 'silk-bow', style: 'christian', topPick: true },
+  { id: 'silk-bow-nikah', name: 'Silk Bow Nikah', tier: 'luxury', tagline: 'Untie the satin bow · lilac silk', image: '/silkbow/hero-nikah.webp', accent: '#8E2A6E', accentDark: '#5A1A48', accentSoft: '#F4ECF7', font: FONTS.cormorant, hero: 'light', layout: 'silk-bow', style: 'nikah' },
+  { id: 'silk-bow-christian', name: 'Silk Bow Christian', tier: 'luxury', tagline: 'Untie the satin bow · lilac silk', image: '/silkbow/hero-christian.webp', accent: '#8E2A6E', accentDark: '#5A1A48', accentSoft: '#F4ECF7', font: FONTS.cormorant, hero: 'light', layout: 'silk-bow', style: 'christian' },
   { id: 'emerald-munnar', name: 'Emerald Munnar', tier: 'luxury', tagline: 'Sunrise over misty tea hills', image: '/munnar/cover.jpg', accent: '#8A6A12', accentDark: '#0B2E26', accentSoft: '#FAF8F3', font: FONTS.cormorant, hero: 'light', layout: 'emerald-munnar', style: 'nikah', topPick: true },
   { id: 'royal-palace', name: 'Royal Palace', tier: 'luxury', tagline: 'Golden palace doors swing open', image: '/palace/cover.jpg', accent: '#8F6319', accentDark: '#4A2E04', accentSoft: '#F7EAD2', font: FONTS.cormorant, hero: 'palace', entrance: 'palace', style: 'hindu', topPick: true },
   { id: 'royal-velvet', name: 'Royal Velvet', tier: 'luxury', tagline: 'Velvet curtains and a gold wax seal', image: '/velvet/cover.jpg', accent: '#7A1530', accentDark: '#3B0714', accentSoft: '#F7EDE6', font: FONTS.cormorant, hero: 'velvet', entrance: 'velvet', style: 'classic', topPick: true },
@@ -181,6 +181,8 @@ export const templateStyle = (t: InviteTemplate): CSSProperties => ({
 // Set to true to bring back prices and the payment window.
 export const PAYMENTS_ENABLED = false;
 
+// The plan's list price, shown on the plan tabs and cards even while checkout is switched off.
+export const tierListPrice = (tier: Tier) => TIERS.find(t => t.id === tier)?.price ?? 0;
 export const tierPrice = (tier: Tier) => PAYMENTS_ENABLED ? TIERS.find(t => t.id === tier)?.price ?? 0 : 0;
 
 // Which invitation sections each tier includes. Higher tiers include everything below them.
@@ -213,18 +215,21 @@ export const nextStepFor = (tier: Tier, after: string, people?: { couple: boolea
 };
 
 // Feature list shown in each tier's details card (✓ when the tier includes it).
-export const TIER_FEATURES: { label: string; from: Tier }[] = [
-  { label: 'Cover photo, names, date & location', from: 'basic' },
-  { label: 'Mobile-responsive design', from: 'basic' },
-  { label: 'Background music', from: 'basic' },
-  { label: 'Map & directions', from: 'basic' },
-  { label: 'Couple photos & parents', from: 'standard' },
-  { label: 'Photo gallery', from: 'standard' },
-  { label: 'RSVP & guest list', from: 'standard' },
-  { label: 'Venue section', from: 'standard' },
-  { label: 'Live countdown timer', from: 'premium' },
-  { label: 'Event schedule & food menu', from: 'premium' },
-  { label: 'Memories slideshow', from: 'luxury' },
-  { label: 'Curtain-opening entrance', from: 'luxury' },
+export const TIER_FEATURES: { label: string; ml: string; from: Tier }[] = [
+  { label: 'Cover photo', ml: 'കവർ ഫോട്ടോ', from: 'basic' },
+  { label: 'Names & date', ml: 'പേരുകൾ, തീയതി', from: 'basic' },
+  { label: 'Map & directions', ml: 'മാപ്പ്', from: 'basic' },
+  { label: 'Background music', ml: 'മ്യൂസിക്', from: 'basic' },
+  { label: 'Couple photos & parents', ml: 'കപ്പിൾ ഫോട്ടോകൾ', from: 'standard' },
+  { label: 'Photo gallery', ml: 'ഗാലറി', from: 'standard' },
+  { label: 'RSVP & guest list', ml: 'RSVP', from: 'standard' },
+  { label: 'Venue section', ml: 'വേദി', from: 'standard' },
+  { label: 'Live countdown timer', ml: 'കൗണ്ട്ഡൗൺ', from: 'premium' },
+  { label: 'Event schedule', ml: 'പരിപാടികളുടെ സമയക്രമം', from: 'premium' },
+  { label: 'Food menu', ml: 'ഫുഡ് മെനു', from: 'premium' },
+  { label: 'Memories slideshow', ml: 'ഓർമ്മകളുടെ സ്ലൈഡ്ഷോ', from: 'luxury' },
+  { label: 'Curtain-opening entrance', ml: 'കർട്ടൻ തുറക്കുന്ന എൻട്രി', from: 'luxury' },
+  { label: 'Built for you by JNS', ml: 'JNS തന്നെ ചെയ്തുതരും', from: 'luxury' },
+  { label: 'Malayalam or Tamil typing', ml: 'മലയാളം അല്ലെങ്കിൽ തമിഴ് ടൈപ്പിങ്', from: 'luxury' },
 ];
 export const tierIncludes = (tier: Tier, from: Tier) => TIER_RANK.indexOf(tier) >= TIER_RANK.indexOf(from);

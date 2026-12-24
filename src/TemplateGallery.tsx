@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowLeft, ArrowRight, BadgeCheck, Check, Heart, Mail, PencilLine, Plus, Search, ShieldCheck, Star, X } from 'lucide-react';
-import { DESIGN_STYLES, stylesFor, EVENT_TYPES, SAMPLE_COUPLE, TEMPLATES, TIERS, TIER_FEATURES, tierIncludes, tierPrice, PAYMENTS_ENABLED, type DesignStyle, type EventType, type InviteTemplate, type Tier } from './templates';
+import { DESIGN_STYLES, stylesFor, EVENT_TYPES, SAMPLE_COUPLE, TEMPLATES, TIERS, TIER_FEATURES, tierIncludes, tierPrice, tierListPrice, PAYMENTS_ENABLED, type DesignStyle, type EventType, type InviteTemplate, type Tier } from './templates';
 import { FloralArch, sceneColors } from './GrandEntrance';
 import { peopleFor, type People } from './people';
 import { FilmLoop, filmStill, filmVideo } from './FilmLoop';
@@ -160,7 +160,7 @@ const DesignCover = ({ t, p, occasion, photo }: { t: InviteTemplate; p: People; 
 
 const PAGE = 24;
 const TIER_LABEL: Record<Tier, string> = { luxury: 'Signature', premium: 'Premium', standard: 'Standard', basic: 'Basic' };
-const priceText = (tier: Tier) => tierPrice(tier) === 0 ? 'Free' : `₹${tierPrice(tier).toLocaleString('en-IN')}`;
+const priceText = (tier: Tier) => `₹${tierListPrice(tier).toLocaleString('en-IN')}`;
 
 export const TemplatePicker = ({
   eventLabel,
@@ -277,7 +277,7 @@ export const TemplatePicker = ({
                     return (
                       <li key={f.label} className={`flex items-center gap-3 text-sm md:text-base ${ok ? 'text-[#3a2a2f]' : 'text-gray-400 line-through'}`}>
                         <span className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${ok ? 'bg-[#f3e9dc] text-[#8a6a3a]' : 'bg-gray-100'}`}>{ok ? <Check size={13} /> : <X size={12} />}</span>
-                        {label}
+                        <span>{label}<span className="block text-xs text-gray-500" lang="ml">{f.ml}</span></span>
                       </li>
                     );
                   })}
