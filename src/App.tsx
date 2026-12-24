@@ -606,6 +606,24 @@ export default function App() {
   // Start screens: pick an occasion, then a design, then the chat builds the rest.
   const [screen, setScreen] = useState<'home' | 'templates' | 'chat'>('home');
   const [selectedEvent, setSelectedEvent] = useState<EventType | null>(null);
+  // The browser's Back button steps back through these screens (chat -> designs -> occasions)
+  // instead of leaving the site: each move forward adds a history entry.
+  const fromHistory = useRef(false);
+  useEffect(() => {
+    const onPop = (e: PopStateEvent) => {
+      const s = e.state?.screen;
+      if (s === 'home' || s === 'templates' || s === 'chat') { fromHistory.current = true; setScreen(s); }
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+  useEffect(() => {
+    if (fromHistory.current) { fromHistory.current = false; return; }
+    if (window.location.pathname.startsWith('/i/')) return;
+    const st = window.history.state?.screen;
+    if (!st) window.history.replaceState({ ...window.history.state, screen }, '');
+    else if (st !== screen) window.history.pushState({ screen }, '');
+  }, [screen]);
   const [showTemplatePicker, setShowTemplatePicker] = useState(false);
   // Design demo: sample invitation shown before the customer starts building.
   const [demo, setDemo] = useState<{ event: EventType; template: InviteTemplate } | null>(null);
@@ -1540,7 +1558,7 @@ export default function App() {
                       <div className="bg-white px-6 py-4 rounded-3xl rounded-tl-sm shadow-sm border border-gray-100 text-gray-700 font-medium text-[17px] leading-relaxed relative group">
                         {/* Little tail */}
                         <div className="absolute top-0 -left-2 w-3 h-4 bg-white" style={{ clipPath: 'polygon(100% 0, 0 0, 100% 100%)' }}></div>
-                        {msg.content}
+                        {msg.id === 'design' ? <span>Lovely choice — you picked the <span className="text-[var(--accent)] font-bold">{activeTemplate.name}</span> design. You can change it any time.</span> : msg.content}
                         {msg.imageUrls && msg.imageUrls.length > 0 && (
                           <div className="mt-2 flex gap-2 flex-wrap">
                             {msg.imageUrls.map((url, i) => (
